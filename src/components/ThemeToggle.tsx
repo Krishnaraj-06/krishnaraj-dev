@@ -2,6 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import {
+  easeSymbioteExpand,
+  easeSymbioteRetract,
+  type SymbioteDetail,
+} from "@/components/SymbioteCanvas";
 
 export type ThemeMode = "light" | "dark";
 
@@ -44,35 +49,6 @@ export function useThemeMode(): ThemeMode {
   );
 }
 
-function spawnDemonTakeoverVeil() {
-  if (typeof document === "undefined") return;
-  const veil = document.createElement("div");
-  veil.setAttribute("aria-hidden", "true");
-  veil.className = "demon-takeover-veil";
-
-  veil.innerHTML = `
-    <div class="demon-sigil">
-      <svg width="150" height="72" viewBox="0 0 150 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M40 36C31 20 29 9 36 4C37 15 44 24 53 29" stroke="#ef4444" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-        <path d="M110 36C119 20 121 9 114 4C113 15 106 24 97 29" stroke="#ef4444" stroke-width="3" stroke-linecap="round" opacity="0.85" />
-        <path d="M37 40C47 36 59 40 65 48C56 51 45 48 37 40Z" fill="#ef4444" />
-        <path d="M113 40C103 36 91 40 85 48C94 51 105 48 113 40Z" fill="#ef4444" />
-        <circle cx="54" cy="44" r="2.2" fill="#ffd84d" />
-        <circle cx="96" cy="44" r="2.2" fill="#ffd84d" />
-      </svg>
-      <div class="demon-ember demon-e1">✦</div>
-      <div class="demon-ember demon-e2">✦</div>
-      <div class="demon-ember demon-e3">·</div>
-      <div class="demon-ember demon-e4">✦</div>
-    </div>
-  `;
-
-  document.body.appendChild(veil);
-  window.setTimeout(() => {
-    veil.remove();
-  }, 1050);
-}
-
 function spawnCuteThemeRipple(x: number, y: number, to: ThemeMode) {
   if (typeof document === "undefined") return;
   const host = document.createElement("div");
@@ -80,35 +56,24 @@ function spawnCuteThemeRipple(x: number, y: number, to: ThemeMode) {
   host.className = "theme-burst-origin";
   host.style.transform = `translate3d(${x}px, ${y}px, 0)`;
 
-  if (to === "dark") {
-    const ring = document.createElement("span");
-    ring.className = "theme-burst-ring";
-    ring.style.borderColor = "#ef4444";
-    host.appendChild(ring);
+  const ring = document.createElement("span");
+  ring.className = "theme-burst-ring";
+  ring.style.borderColor = to === "dark" ? "#ef4444" : "#ffd84d";
+  host.appendChild(ring);
 
-    ["✦", "·", "✦", "☾"].forEach((glyph, idx) => {
-      const spark = document.createElement("span");
-      spark.className = `theme-burst-spark theme-burst-s${idx + 1}`;
-      spark.textContent = glyph;
-      spark.style.color = ["#ef4444", "#a855f7", "#ffd84d", "#8db8ff"][idx];
-      host.appendChild(spark);
-    });
+  const glyphs = to === "dark" ? ["✦", "·", "✦", "☾"] : ["☀", "✦", "♥", "✦"];
+  const colors =
+    to === "dark"
+      ? ["#ef4444", "#a855f7", "#ffd84d", "#8db8ff"]
+      : ["#f59e0b", "#ff7a45", "#f5a9cb", "#ffd84d"];
 
-    spawnDemonTakeoverVeil();
-  } else {
-    const ring = document.createElement("span");
-    ring.className = "theme-burst-ring";
-    ring.style.borderColor = "#ffd84d";
-    host.appendChild(ring);
-
-    ["☀", "✦", "♥", "✦"].forEach((glyph, idx) => {
-      const spark = document.createElement("span");
-      spark.className = `theme-burst-spark theme-burst-s${idx + 1}`;
-      spark.textContent = glyph;
-      spark.style.color = ["#f59e0b", "#ff7a45", "#f5a9cb", "#ffd84d"][idx];
-      host.appendChild(spark);
-    });
-  }
+  glyphs.forEach((glyph, idx) => {
+    const spark = document.createElement("span");
+    spark.className = `theme-burst-spark theme-burst-s${idx + 1}`;
+    spark.textContent = glyph;
+    spark.style.color = colors[idx];
+    host.appendChild(spark);
+  });
 
   document.body.appendChild(host);
   window.setTimeout(() => {
@@ -125,6 +90,11 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
 
   const x = origin?.x ?? window.innerWidth / 2;
   const y = origin?.y ?? window.innerHeight / 2;
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+  const duration = next === "dark" ? 940 : 840;
 
   const applyScheme = () => {
     const meta = document.querySelector<HTMLMetaElement>(
@@ -141,6 +111,11 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
     );
     if (!prefersReduced) {
       spawnCuteThemeRipple(x, y, next);
+      window.dispatchEvent(
+        new CustomEvent<SymbioteDetail>("portfolio-symbiote-start", {
+          detail: { to: next, x, y, maxRadius, duration },
+        })
+      );
     }
   };
 
@@ -149,51 +124,45 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
     return;
   }
 
-  const maxRadius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
-
+  document.documentElement.dataset.vtDir = next;
   const transition = document.startViewTransition(applyScheme);
+
+  const steps = 24;
+  const clipFrames: string[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const p = i / steps;
+    const r =
+      next === "dark"
+        ? maxRadius * easeSymbioteExpand(p)
+        : maxRadius * (1 - easeSymbioteRetract(p));
+    clipFrames.push(`circle(${r.toFixed(1)}px at ${x}px ${y}px)`);
+  }
 
   transition.ready
     .then(() => {
-      if (next === "dark") {
-        // Light -> Dark: Clawed shadow tendrils creeping down across the page like darkness taking over
-        document.documentElement.animate(
-          {
-            clipPath: [
-              "polygon(0% 0%, 100% 0%, 100% 0%, 88% 5%, 76% 0%, 64% 7%, 50% 0%, 36% 8%, 24% 0%, 12% 6%, 0% 0%)",
-              "polygon(0% 0%, 100% 0%, 100% 34%, 88% 58%, 76% 28%, 64% 68%, 50% 30%, 36% 65%, 24% 26%, 12% 56%, 0% 38%)",
-              "polygon(0% 0%, 100% 0%, 100% 82%, 88% 106%, 76% 78%, 64% 114%, 50% 80%, 36% 112%, 24% 76%, 12% 104%, 0% 86%)",
-              "polygon(0% 0%, 100% 0%, 100% 100%, 88% 100%, 76% 100%, 64% 100%, 50% 100%, 36% 100%, 24% 100%, 12% 100%, 0% 100%)",
-            ],
-          },
-          {
-            duration: 820,
-            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      } else {
-        // Dark -> Light: Bright warm radial sunburst iris banishing the dark
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${maxRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 620,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      }
+      document.documentElement.animate(
+        { clipPath: clipFrames },
+        {
+          duration,
+          easing: "linear",
+          fill: "forwards",
+          pseudoElement:
+            next === "dark"
+              ? "::view-transition-new(root)"
+              : "::view-transition-old(root)",
+        }
+      );
     })
     .catch(() => {
       // Ignore aborted transition cleanly
+    });
+
+  transition.finished
+    .catch(() => {
+      // Ignore aborted transition cleanly
+    })
+    .finally(() => {
+      delete document.documentElement.dataset.vtDir;
     });
 }
 

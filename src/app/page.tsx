@@ -17,6 +17,7 @@ import {
   toggleColorSchemeWithRipple,
 } from "@/components/ThemeToggle";
 import { CursorPet } from "@/components/CursorPet";
+import { SymbioteCanvas } from "@/components/SymbioteCanvas";
 import { Desk3DRoom } from "@/components/Desk3DRoom";
 import { FannedProjectDeck } from "@/components/FannedProjectDeck";
 import { WorkGridSection } from "@/components/WorkGridSection";
@@ -196,6 +197,7 @@ export default function HomePage() {
       </header>
 
       <CursorPet />
+      <SymbioteCanvas />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
         {/* HERO — INTRO + 3D WORKSTATION + STICKERS + FANNED TEMPLATE DECK */}
