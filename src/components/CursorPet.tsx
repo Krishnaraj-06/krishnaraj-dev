@@ -43,6 +43,7 @@ export function CursorPet() {
   const [mood, setMood] = useState<PetMood>("perched");
   const [facing, setFacing] = useState<1 | -1>(1);
   const [burst, setBurst] = useState<BurstState | null>(null);
+  const [demonHorns, setDemonHorns] = useState(false);
   const [petCount, setPetCount] = useState(0);
 
   const moodRef = useRef<PetMood>("perched");
@@ -52,14 +53,26 @@ export function CursorPet() {
     setMood(next);
   }, []);
 
-  // Celebrate Light <-> Dark theme switches
+  // Celebrate Light <-> Dark theme switches differently (demon takeover vs dawn bloom)
   useEffect(() => {
     let burstTimer: number | undefined;
+    let hornTimer: number | undefined;
     const onThemeSwitch = (e: Event) => {
       const detail = (e as CustomEvent<{ to?: ThemeMode }>).detail;
       const nextMode = detail?.to ?? "light";
       setBurst({ id: Date.now(), mode: nextMode });
       setMoodSafe("celebrating");
+
+      window.clearTimeout(hornTimer);
+      if (nextMode === "dark") {
+        setDemonHorns(true);
+        hornTimer = window.setTimeout(() => {
+          setDemonHorns(false);
+        }, 2800);
+      } else {
+        setDemonHorns(false);
+      }
+
       window.clearTimeout(burstTimer);
       burstTimer = window.setTimeout(() => {
         setBurst(null);
@@ -77,6 +90,7 @@ export function CursorPet() {
     return () => {
       window.removeEventListener("portfolio-theme-switch", onThemeSwitch);
       window.clearTimeout(burstTimer);
+      window.clearTimeout(hornTimer);
     };
   }, [setMoodSafe]);
 
@@ -310,15 +324,15 @@ export function CursorPet() {
         className="pet-home-pos pointer-events-none fixed top-0 left-0 z-30 will-change-transform"
         style={{ width: PET_SIZE, height: PET_SIZE }}
       >
-        {/* Theme-switch celebration burst particles (stars/moon in dark, sun/heart in light) */}
+        {/* Theme-switch celebration burst particles (demon embers in dark, sun/heart in light) */}
         {burst && (
           <div key={burst.id} className="pet-burst-wrap">
             {burst.mode === "dark" ? (
               <>
-                <span className="pet-particle pet-p1 text-[#ffd84d]">✦</span>
-                <span className="pet-particle pet-p2 text-[#8db8ff]">☾</span>
-                <span className="pet-particle pet-p3 text-[#bfaef5]">✦</span>
-                <span className="pet-particle pet-p4 text-[#f4f3ef]">·</span>
+                <span className="pet-particle pet-p1 text-[#ef4444]">✦</span>
+                <span className="pet-particle pet-p2 text-[#a855f7]">☾</span>
+                <span className="pet-particle pet-p3 text-[#ffd84d]">✦</span>
+                <span className="pet-particle pet-p4 text-[#ef4444]">·</span>
               </>
             ) : (
               <>
@@ -483,12 +497,49 @@ export function CursorPet() {
                   fill={patchFill}
                 />
 
+                {/* Mischievous little shadow horns during Light -> Dark demon takeover */}
+                {demonHorns && (
+                  <g>
+                    <path
+                      d="M23.2 10.5C21.6 7.1 22.4 4.2 24.1 3.1C24.2 5.4 25.1 7.8 26.2 9.8Z"
+                      fill="#ef4444"
+                      stroke={outlineColor}
+                      strokeWidth="1.2"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M33.8 10.5C35.4 7.1 34.6 4.2 32.9 3.1C32.8 5.4 31.9 7.8 30.8 9.8Z"
+                      fill="#ef4444"
+                      stroke={outlineColor}
+                      strokeWidth="1.2"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                )}
+
                 {/* Rosy cheeks */}
                 <ellipse cx="22.8" cy="21" rx="2.1" ry="1.2" fill={blushColor} opacity="0.7" />
                 <ellipse cx="35.3" cy="21" rx="2.1" ry="1.2" fill={blushColor} opacity="0.7" />
 
-                {/* Eyes: happy arcs when celebrating, closed when napping, blinking normally */}
-                {isCelebrating ? (
+                {/* Eyes: glowing mischief eyes in dark celebration, happy arcs in light, closed when napping */}
+                {isCelebrating && isDark ? (
+                  <>
+                    <path
+                      d="M23.2 16.9L26.5 18.4L23.5 19.3"
+                      stroke="#ef4444"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M34.8 16.9L31.5 18.4L34.5 19.3"
+                      stroke="#ef4444"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </>
+                ) : isCelebrating ? (
                   <>
                     <path
                       d="M23.5 18.2C24.2 16.9 25.8 16.9 26.5 18.2"
