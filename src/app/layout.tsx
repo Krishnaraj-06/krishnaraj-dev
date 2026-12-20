@@ -46,7 +46,7 @@ export default function RootLayout({
         <meta name="color-scheme" content="light" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var m=document.querySelector('meta[name="color-scheme"]');var s=localStorage.getItem("portfolio-theme");if(m&&(s==="dark"||s==="light")){m.content=s;}}catch(e){}`,
+            __html: `try{var m=document.querySelector('meta[name="color-scheme"]');var s=localStorage.getItem("portfolio-theme");if(s==="dark"||s==="light"){if(m)m.content=s;document.documentElement.dataset.theme=s;document.documentElement.style.colorScheme=s;}}catch(e){}`,
           }}
         />
       </head>

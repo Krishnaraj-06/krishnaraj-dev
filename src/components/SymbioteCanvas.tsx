@@ -34,32 +34,32 @@ interface DropletSeed {
 
 /** Shared easing curves so Canvas tendrils and CSS View Transition clip-path stay locked within 1px */
 export function easeSymbioteExpand(p: number): number {
-  // Measured creeping takeover across the viewport
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 2.1);
+  // Smooth organic creep across the viewport
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 1.68);
 }
 
 export function easeSymbioteRetract(p: number): number {
   // Steady accelerating recoil back into the Sun button
   const clamped = Math.min(1, Math.max(0, p));
-  return Math.pow(clamped, 1.85);
+  return Math.pow(clamped, 1.55);
 }
 
 function buildTendrils(count: number): TendrilSeed[] {
   const list: TendrilSeed[] = [];
   for (let i = 0; i < count; i++) {
-    const jitter = (((i * 73) % 100) / 100 - 0.5) * ((Math.PI * 2) / count) * 0.72;
+    const jitter = (((i * 73) % 100) / 100 - 0.5) * ((Math.PI * 2) / count) * 0.65;
     list.push({
       angle: (i / count) * Math.PI * 2 + jitter,
-      lengthFactor: 0.24 + (((i * 37) % 100) / 100) * 0.34,
-      baseWidth: 11 + (((i * 53) % 100) / 100) * 16,
-      waveFreq: 2.1 + (((i * 19) % 100) / 100) * 2.2,
-      waveAmp: 12 + (((i * 41) % 100) / 100) * 26,
+      lengthFactor: 0.22 + (((i * 37) % 100) / 100) * 0.34,
+      baseWidth: 22 + (((i * 53) % 100) / 100) * 26,
+      waveFreq: 2.2 + (((i * 19) % 100) / 100) * 2.4,
+      waveAmp: 16 + (((i * 41) % 100) / 100) * 32,
       phase: ((i * 29) % 100) * 0.0628,
-      curlBias: (((i * 61) % 100) / 100 - 0.5) * 0.75,
-      hasBranch: i % 2 === 0,
-      branchT: 0.36 + (((i * 17) % 100) / 100) * 0.3,
-      branchSign: i % 4 === 0 ? 1 : -1,
-      crimsonTint: i % 5 === 0,
+      curlBias: (((i * 61) % 100) / 100 - 0.5) * 0.85,
+      hasBranch: true,
+      branchT: 0.34 + (((i * 17) % 100) / 100) * 0.32,
+      branchSign: i % 2 === 0 ? 1 : -1,
+      crimsonTint: i % 6 === 0,
     });
   }
   return list;
@@ -158,6 +158,18 @@ export function SymbioteCanvas() {
       ctx.restore();
     };
 
+    const onSymbiotePrep = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.dataset.symbioteActive = "true";
+      setActive(true);
+    };
+
     const onSymbioteStart = (ev: Event) => {
       const detail = (ev as CustomEvent<SymbioteDetail>).detail;
       if (!detail) return;
@@ -180,8 +192,8 @@ export function SymbioteCanvas() {
       canvas.dataset.symbioteActive = "true";
       setActive(true);
 
-      const tendrils = buildTendrils(34);
-      const droplets = buildDroplets(32);
+      const tendrils = buildTendrils(48);
+      const droplets = buildDroplets(36);
       const isRetract = detail.to === "light";
       const startTime = performance.now();
       const { x: ox, y: oy, maxRadius, duration } = detail;
@@ -196,20 +208,20 @@ export function SymbioteCanvas() {
 
         // Tendril reach peaks cleanly mid-sweep then merges cleanly at completion
         const reachEnvelope = isRetract
-          ? Math.sin(Math.min(1, rawP * 1.05) * Math.PI) * 0.85 + (1 - rawP) * 0.28
-          : Math.sin(rawP * Math.PI);
+          ? Math.sin(Math.min(1, rawP * 1.05) * Math.PI) * 0.9 + (1 - rawP) * 0.3
+          : 0.28 + Math.sin(rawP * Math.PI) * 0.85;
 
-        // 1. Irregular organic black collar gripping the expanding/retracting frontier
+        // 1. Thick organic undulating black collar straddling the exact clipPath circle (no gap, no crossing)
         if (radius > 4 && rawP < 0.995) {
           ctx.save();
           ctx.beginPath();
-          const lobes = 72;
+          const lobes = 96;
           for (let i = 0; i <= lobes; i++) {
             const a = (i / lobes) * Math.PI * 2;
-            const wobble =
-              Math.sin(a * 7 + rawP * 9) * 10 +
-              Math.cos(a * 13 - rawP * 12) * 7;
-            const ringR = Math.max(0, radius + wobble * reachEnvelope + 5);
+            const waveOut =
+              Math.abs(Math.sin(a * 9 + rawP * 10)) * 24 +
+              Math.abs(Math.cos(a * 17 - rawP * 14)) * 16;
+            const ringR = Math.max(0, radius + 12 + waveOut * reachEnvelope);
             const px = ox + Math.cos(a) * ringR;
             const py = oy + Math.sin(a) * ringR;
             if (i === 0) ctx.moveTo(px, py);
@@ -217,11 +229,20 @@ export function SymbioteCanvas() {
           }
           ctx.closePath();
 
-          if (isRetract) {
-            // Keep the crisp hollow inner cutout so the dark UI stays visible INSIDE the symbiote ring
-            ctx.arc(ox, oy, Math.max(0, radius - 14), 0, Math.PI * 2, true);
-          } else {
-            ctx.arc(ox, oy, Math.max(0, radius - 18), 0, Math.PI * 2, true);
+          // Hollow inner cutout strictly inside `radius` so the dark UI stays unobstructed inside and seamlessly meets the ink
+          const innerBase = Math.max(0, radius - 10);
+          if (innerBase > 14) {
+            for (let i = lobes; i >= 0; i--) {
+              const a = (i / lobes) * Math.PI * 2;
+              const waveIn =
+                Math.abs(Math.sin(a * 11 - rawP * 9)) * 16 * reachEnvelope;
+              const ir = Math.max(0, innerBase - waveIn);
+              const ix = ox + Math.cos(a) * ir;
+              const iy = oy + Math.sin(a) * ir;
+              if (i === lobes) ctx.moveTo(ix, iy);
+              else ctx.lineTo(ix, iy);
+            }
+            ctx.closePath();
           }
           ctx.fillStyle = "#060609";
           ctx.fill("evenodd");
@@ -232,10 +253,10 @@ export function SymbioteCanvas() {
         const segs = 8;
         const retractSuck = isRetract ? Math.min(1, (1 - rawP) * 5.5) : 1;
         for (const tSeed of tendrils) {
-          const baseDist = Math.max(0, radius - 12);
+          const baseDist = Math.max(0, radius - 14);
           const len =
-            (95 + maxRadius * tSeed.lengthFactor * 0.52) *
-            Math.max(0.06, reachEnvelope) *
+            (95 + maxRadius * tSeed.lengthFactor * 0.44) *
+            Math.max(0.08, reachEnvelope) *
             retractSuck;
 
           if (len < 6) continue;
@@ -381,8 +402,10 @@ export function SymbioteCanvas() {
       }, duration + 80);
     };
 
+    window.addEventListener("portfolio-symbiote-prep", onSymbiotePrep);
     window.addEventListener("portfolio-symbiote-start", onSymbioteStart);
     return () => {
+      window.removeEventListener("portfolio-symbiote-prep", onSymbiotePrep);
       window.removeEventListener("portfolio-symbiote-start", onSymbioteStart);
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(endTimer);

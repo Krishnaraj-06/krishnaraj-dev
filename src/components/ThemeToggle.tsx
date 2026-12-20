@@ -81,6 +81,8 @@ function spawnCuteThemeRipple(x: number, y: number, to: ThemeMode) {
   }, 850);
 }
 
+let activeTransitionToken = 0;
+
 export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
   const current = getThemeSnapshot();
   const next: ThemeMode = current === "light" ? "dark" : "light";
@@ -94,13 +96,16 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y)
   );
-  const duration = next === "dark" ? 1750 : 1550;
+  const duration = next === "dark" ? 1450 : 1300;
+  const token = ++activeTransitionToken;
 
   const applyScheme = () => {
     const meta = document.querySelector<HTMLMetaElement>(
       'meta[name="color-scheme"]'
     );
     if (meta) meta.content = next;
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
     try {
       localStorage.setItem("portfolio-theme", next);
     } catch {
@@ -111,11 +116,7 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
     );
     if (!prefersReduced) {
       spawnCuteThemeRipple(x, y, next);
-      window.dispatchEvent(
-        new CustomEvent<SymbioteDetail>("portfolio-symbiote-start", {
-          detail: { to: next, x, y, maxRadius, duration },
-        })
-      );
+      window.dispatchEvent(new CustomEvent("portfolio-symbiote-prep"));
     }
   };
 
@@ -140,6 +141,11 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
 
   transition.ready
     .then(() => {
+      window.dispatchEvent(
+        new CustomEvent<SymbioteDetail>("portfolio-symbiote-start", {
+          detail: { to: next, x, y, maxRadius, duration },
+        })
+      );
       document.documentElement.animate(
         { clipPath: clipFrames },
         {
@@ -162,7 +168,9 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
       // Ignore aborted transition cleanly
     })
     .finally(() => {
-      delete document.documentElement.dataset.vtDir;
+      if (activeTransitionToken === token) {
+        delete document.documentElement.dataset.vtDir;
+      }
     });
 }
 

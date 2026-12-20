@@ -32,11 +32,28 @@
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+:root:has(> head > meta[name="color-scheme"][content="dark"]),
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --bg-canvas: #101114;
+  --bg-surface: #181a20;
+  --bg-elevated: #22252e;
+  --text-primary: #f4f3ef;
+  --text-secondary: #a6a79f;
+  --text-muted: #75766e;
+  --border-subtle: rgba(244, 243, 239, 0.13);
+  --border-strong: rgba(244, 243, 239, 0.28);
+  --ink: #f4f3ef;
+  --paper-contrast: #101114;
+  --card-frame: rgba(244, 243, 239, 0.25);
+  --accent: #8db8ff;
+  --accent-soft: rgba(141, 184, 255, 0.14);
+  --scrollbar-track: #15171d;
+  --scrollbar-thumb: #323642;
 }
 
-:root:has(> head > meta[name="color-scheme"][content="light"]) {
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-theme="light"] {
   color-scheme: light;
 }
 
