@@ -34,14 +34,14 @@ interface DropletSeed {
 
 /** Shared easing curves so Canvas tendrils and CSS View Transition clip-path stay locked within 1px */
 export function easeSymbioteExpand(p: number): number {
-  // Smooth explosive burst + silky settle
-  return 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3.2);
+  // Measured creeping takeover across the viewport
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 2.1);
 }
 
 export function easeSymbioteRetract(p: number): number {
-  // Smooth accelerating pull back into the Sun button
+  // Steady accelerating recoil back into the Sun button
   const clamped = Math.min(1, Math.max(0, p));
-  return Math.pow(clamped, 2.35);
+  return Math.pow(clamped, 1.85);
 }
 
 function buildTendrils(count: number): TendrilSeed[] {
@@ -246,13 +246,13 @@ export function SymbioteCanvas() {
             const curAngle =
               tSeed.angle +
               tSeed.curlBias * f * f * (isRetract ? -1.1 : 1.1) +
-              Math.sin(tSeed.phase + f * tSeed.waveFreq + rawP * 7.5) *
-                0.16 *
+              Math.sin(tSeed.phase + f * tSeed.waveFreq + rawP * 11) *
+                0.17 *
                 f;
 
             const radial = baseDist + len * f;
             const perpWave =
-              Math.sin(tSeed.phase + f * tSeed.waveFreq * 2 + rawP * 8) *
+              Math.sin(tSeed.phase + f * tSeed.waveFreq * 2 + rawP * 12) *
               tSeed.waveAmp *
               f *
               reachEnvelope;

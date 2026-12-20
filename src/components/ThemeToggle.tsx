@@ -94,7 +94,7 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y)
   );
-  const duration = next === "dark" ? 940 : 840;
+  const duration = next === "dark" ? 1750 : 1550;
 
   const applyScheme = () => {
     const meta = document.querySelector<HTMLMetaElement>(
@@ -127,7 +127,7 @@ export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
   document.documentElement.dataset.vtDir = next;
   const transition = document.startViewTransition(applyScheme);
 
-  const steps = 24;
+  const steps = 36;
   const clipFrames: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const p = i / steps;
