@@ -1,0 +1,695 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Core warm tactile paper palette inspired by adarshmotion.com, paired with dark switch */
+  --bg-canvas: light-dark(#f4f3ef, #101114);
+  --bg-surface: light-dark(#ffffff, #181a20);
+  --bg-elevated: light-dark(#e9e7df, #22252e);
+  --text-primary: light-dark(#14140f, #f4f3ef);
+  --text-secondary: light-dark(#4a4a43, #a6a79f);
+  --text-muted: light-dark(#8a897f, #75766e);
+  --border-subtle: light-dark(rgba(20, 20, 15, 0.12), rgba(244, 243, 239, 0.13));
+  --border-strong: light-dark(rgba(20, 20, 15, 0.28), rgba(244, 243, 239, 0.28));
+  --ink: light-dark(#14140f, #f4f3ef);
+  --paper-contrast: light-dark(#f4f3ef, #101114);
+  --card-frame: light-dark(#14140f, rgba(244, 243, 239, 0.25));
+  --accent: light-dark(#2563eb, #8db8ff);
+  --accent-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(141, 184, 255, 0.14));
+
+  /* Iconic Tactile Pastel Tone Swatches */
+  --tone-yellow: #ffd84d;
+  --tone-pink: #f5a9cb;
+  --tone-lime: #cdeb6a;
+  --tone-blue: #8db8ff;
+  --tone-orange: #ff7a45;
+  --tone-lilac: #bfaef5;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --scrollbar-track: light-dark(#eae8e1, #15171d);
+  --scrollbar-thumb: light-dark(#c3c0b5, #323642);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(a:any-link, button, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--tone-yellow);
+  outline-offset: 3px;
+}
+
+.skip-link:where(:not(:focus-within, :active)) {
+  position: fixed;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--tone-yellow);
+  color: #14140f;
+  border: 2px solid #14140f;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Chunky tactile UI buttons matching adarshmotion.com .chunk aesthetic */
+.chunk {
+  border: 2px solid var(--ink);
+  background: var(--bg-surface);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 var(--ink);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  border-radius: 14px;
+  transition:
+    transform 0.16s var(--ease-editorial),
+    box-shadow 0.16s var(--ease-editorial),
+    background-color 0.2s;
+}
+
+.chunk:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+.chunk:active {
+  transform: translate(2px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.chunk-yellow {
+  background: var(--tone-yellow);
+  color: #14140f;
+}
+
+.chunk-yellow:hover {
+  background: #ffe066;
+}
+
+/* Floating frosted capsule navigation */
+.pill-nav {
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+}
+
+/* View Transition circular theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2147483646;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Scroll-driven entrance reveals respecting reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes riseReveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scroll-reveal {
+      animation: riseReveal auto linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 24%;
+    }
+  }
+}
+
+/* Flex Expanding Service / Capability Slabs (adarshmotion.com .svc-row) */
+.svc-slab {
+  transition: flex-grow 0.6s var(--ease-editorial);
+}
+
+@media (min-width: 900px) {
+  .svc-slab[data-open="false"] .svc-vertical-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+}
+
+/* Selected Work cursor-following pill & card polish */
+.work-card {
+  transition:
+    transform 0.35s var(--ease-editorial),
+    box-shadow 0.35s var(--ease-editorial);
+}
+
+.work-card:hover {
+  transform: translateY(-4px);
+}
+
+.work-arrow {
+  transition:
+    background-color 0.25s,
+    transform 0.35s var(--ease-editorial);
+}
+
+.work-card:hover .work-arrow {
+  transform: rotate(45deg);
+}
+
+.bubble-float-a {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: floatY 5.5s ease-in-out infinite;
+  }
+}
+
+.bubble-float-b {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: floatY 6.5s ease-in-out 0.8s infinite;
+  }
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Native Modal <dialog> rules */
+dialog.spec-dialog:modal,
+dialog.note-dialog:modal,
+dialog.game-dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(860px, calc(100vw - 2rem));
+  max-height: min(88dvh, 840px);
+  width: 100%;
+  border-radius: 1.75rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--ink);
+  padding: 0;
+  box-shadow: 0 32px 96px rgba(20, 20, 15, 0.3);
+}
+
+dialog.cmdk-dialog:modal {
+  overscroll-behavior: contain;
+  margin: 12vh auto auto auto;
+  max-width: min(600px, calc(100vw - 2rem));
+  max-height: min(74dvh, 560px);
+  width: 100%;
+  border-radius: 1.35rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--ink);
+  padding: 0;
+  box-shadow: 0 28px 88px rgba(20, 20, 15, 0.3);
+}
+
+dialog.spec-dialog::backdrop,
+dialog.note-dialog::backdrop,
+dialog.game-dialog::backdrop,
+dialog.cmdk-dialog::backdrop {
+  background: rgba(20, 20, 15, 0.45);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.spec-dialog,
+  dialog.note-dialog,
+  dialog.game-dialog,
+  dialog.cmdk-dialog {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+    transition:
+      opacity 0.22s ease-out,
+      transform 0.26s var(--ease-editorial),
+      display 0.22s,
+      overlay 0.22s;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.spec-dialog[open],
+  dialog.note-dialog[open],
+  dialog.game-dialog[open],
+  dialog.cmdk-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.spec-dialog[open],
+    dialog.note-dialog[open],
+    dialog.game-dialog[open],
+    dialog.cmdk-dialog[open] {
+      opacity: 0;
+      transform: translateY(14px) scale(0.975);
+    }
+  }
+}
+
+/* Cute Light <-> Dark theme toggle pop + starburst ring */
+.theme-burst-origin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.theme-burst-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  margin-left: -17px;
+  border-radius: 9999px;
+  border: 2.5px dashed currentColor;
+  opacity: 0;
+}
+
+.theme-burst-spark {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon-pop {
+    animation: themeIconPop 0.45s var(--ease-editorial);
+  }
+
+  .theme-burst-ring {
+    animation: themeBurstRing 0.62s var(--ease-editorial) forwards;
+  }
+
+  .theme-burst-s1 {
+    animation: themeSpark1 0.68s var(--ease-editorial) forwards;
+  }
+  .theme-burst-s2 {
+    animation: themeSpark2 0.68s var(--ease-editorial) 0.04s forwards;
+  }
+  .theme-burst-s3 {
+    animation: themeSpark3 0.68s var(--ease-editorial) 0.06s forwards;
+  }
+  .theme-burst-s4 {
+    animation: themeSpark4 0.68s var(--ease-editorial) 0.08s forwards;
+  }
+}
+
+@keyframes themeIconPop {
+  0% {
+    transform: rotate(-45deg) scale(0.6);
+  }
+  60% {
+    transform: rotate(14deg) scale(1.22);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes themeBurstRing {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4) rotate(75deg);
+  }
+}
+
+@keyframes themeSpark1 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-34px, 28px, 0) scale(1.2) rotate(-25deg);
+  }
+}
+
+@keyframes themeSpark2 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(32px, 26px, 0) scale(1.25) rotate(25deg);
+  }
+}
+
+@keyframes themeSpark3 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-18px, 44px, 0) scale(1.1);
+  }
+}
+
+@keyframes themeSpark4 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -24px, 0) scale(1.15);
+  }
+}
+
+/* Cute Cursor Pet companion animations */
+.pet-home-pos {
+  transform: translate3d(14px, 66px, 0);
+  @media (min-width: 640px) {
+    transform: translate3d(24px, 72px, 0);
+  }
+}
+
+.pet-tail {
+  transform-origin: 12px 30px;
+}
+
+.pet-head {
+  transform-origin: 28px 20px;
+}
+
+.pet-eyes {
+  transform-origin: 29px 18px;
+}
+
+.pet-leg-front {
+  transform-origin: 27.5px 35px;
+}
+
+.pet-leg-back {
+  transform-origin: 15.5px 35px;
+}
+
+.pet-zzz {
+  position: absolute;
+  top: -8px;
+  right: 2px;
+  pointer-events: none;
+}
+
+.pet-burst-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pet-particle {
+  position: absolute;
+  top: 8px;
+  left: 18px;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pet-rig {
+    animation: petIdleBreath 2.8s ease-in-out infinite;
+  }
+
+  .pet-tail {
+    animation: petTailWag 1.3s ease-in-out infinite;
+  }
+
+  .pet-eyes {
+    animation: petBlink 4.2s ease-in-out infinite;
+  }
+
+  .pet-is-trotting {
+    animation: petTrotBounce 0.48s ease-in-out infinite;
+  }
+
+  .pet-is-trotting .pet-tail {
+    animation: petTailWag 0.6s ease-in-out infinite;
+  }
+
+  .pet-is-trotting .pet-head {
+    animation: petHeadBob 0.48s ease-in-out infinite;
+  }
+
+  .pet-is-trotting .pet-leg-front {
+    animation: petStepA 0.42s ease-in-out infinite;
+  }
+
+  .pet-is-trotting .pet-leg-back {
+    animation: petStepB 0.42s ease-in-out infinite;
+  }
+
+  .pet-is-celebrating {
+    animation: petCelebrateHop 0.85s var(--ease-editorial);
+  }
+
+  .pet-is-napping {
+    animation: petNapBreath 3.4s ease-in-out infinite;
+  }
+
+  .pet-is-napping .pet-tail {
+    animation-duration: 3.4s;
+  }
+
+  .pet-zzz {
+    animation: petZzzFloat 2.2s ease-in-out infinite;
+  }
+
+  .pet-p1 {
+    animation: petBurst1 1.05s var(--ease-editorial) forwards;
+  }
+  .pet-p2 {
+    animation: petBurst2 1.05s var(--ease-editorial) 0.05s forwards;
+  }
+  .pet-p3 {
+    animation: petBurst3 1.05s var(--ease-editorial) 0.1s forwards;
+  }
+  .pet-p4 {
+    animation: petBurst4 1.05s var(--ease-editorial) 0.12s forwards;
+  }
+}
+
+@keyframes petIdleBreath {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scaleY(1.02);
+  }
+}
+
+@keyframes petNapBreath {
+  0%,
+  100% {
+    transform: translateY(2px) scaleY(0.94);
+  }
+  50% {
+    transform: translateY(0.5px) scaleY(0.98);
+  }
+}
+
+@keyframes petTrotBounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4.5px) rotate(2.5deg);
+  }
+}
+
+@keyframes petHeadBob {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes petTailWag {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes petStepA {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes petStepB {
+  0%,
+  100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes petBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes petCelebrateHop {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-18px) scale(1.14) rotate(-14deg);
+  }
+  58% {
+    transform: translateY(-10px) scale(1.12) rotate(368deg);
+  }
+  80% {
+    transform: translateY(2px) scale(1.04, 0.94) rotate(360deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(360deg);
+  }
+}
+
+@keyframes petZzzFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.8);
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -12px, 0) scale(1.15);
+  }
+}
+
+@keyframes petBurst1 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-24px, -28px, 0) scale(1.2) rotate(-22deg);
+  }
+}
+
+@keyframes petBurst2 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(24px, -30px, 0) scale(1.25) rotate(20deg);
+  }
+}
+
+@keyframes petBurst3 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -36px, 0) scale(1.15);
+  }
+}
+
+@keyframes petBurst4 {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-16px, -14px, 0) scale(1.1);
+  }
+}

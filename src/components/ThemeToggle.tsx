@@ -1,0 +1,173 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { Moon, Sun } from "lucide-react";
+
+export type ThemeMode = "light" | "dark";
+
+const subscribeTheme = (callback: () => void) => {
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="color-scheme"]'
+  );
+  const observer = new MutationObserver(callback);
+  if (meta) {
+    observer.observe(meta, { attributes: true, attributeFilter: ["content"] });
+  }
+
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== "portfolio-theme") return;
+    if (meta && (e.newValue === "dark" || e.newValue === "light")) {
+      meta.content = e.newValue;
+    }
+    callback();
+  };
+  window.addEventListener("storage", onStorage);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("storage", onStorage);
+  };
+};
+
+export const getThemeSnapshot = (): ThemeMode => {
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="color-scheme"]'
+  );
+  return meta?.content === "dark" ? "dark" : "light";
+};
+
+export function useThemeMode(): ThemeMode {
+  return useSyncExternalStore<ThemeMode>(
+    subscribeTheme,
+    getThemeSnapshot,
+    () => "light"
+  );
+}
+
+function spawnCuteThemeRipple(x: number, y: number, to: ThemeMode) {
+  if (typeof document === "undefined") return;
+  const host = document.createElement("div");
+  host.setAttribute("aria-hidden", "true");
+  host.className = "theme-burst-origin";
+  host.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+  const glyphs = to === "dark" ? ["☾", "✦", "✧", "✦"] : ["☀", "✦", "♥", "✦"];
+  const colors =
+    to === "dark"
+      ? ["#8db8ff", "#ffd84d", "#bfaef5", "#f4f3ef"]
+      : ["#f59e0b", "#ff7a45", "#f5a9cb", "#ffd84d"];
+
+  const ring = document.createElement("span");
+  ring.className = "theme-burst-ring";
+  ring.style.borderColor = to === "dark" ? "#8db8ff" : "#ffd84d";
+  host.appendChild(ring);
+
+  glyphs.forEach((glyph, idx) => {
+    const spark = document.createElement("span");
+    spark.className = `theme-burst-spark theme-burst-s${idx + 1}`;
+    spark.textContent = glyph;
+    spark.style.color = colors[idx];
+    host.appendChild(spark);
+  });
+
+  document.body.appendChild(host);
+  window.setTimeout(() => {
+    host.remove();
+  }, 750);
+}
+
+export function toggleColorSchemeWithRipple(origin?: { x: number; y: number }) {
+  const current = getThemeSnapshot();
+  const next: ThemeMode = current === "light" ? "dark" : "light";
+  const prefersReduced = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const x = origin?.x ?? window.innerWidth / 2;
+  const y = origin?.y ?? window.innerHeight / 2;
+
+  const applyScheme = () => {
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="color-scheme"]'
+    );
+    if (meta) meta.content = next;
+    try {
+      localStorage.setItem("portfolio-theme", next);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    window.dispatchEvent(
+      new CustomEvent("portfolio-theme-switch", { detail: { to: next, x, y } })
+    );
+    if (!prefersReduced) {
+      spawnCuteThemeRipple(x, y, next);
+    }
+  };
+
+  if (!document.startViewTransition || prefersReduced) {
+    applyScheme();
+    return;
+  }
+
+  const maxRadius = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  const transition = document.startViewTransition(applyScheme);
+
+  transition.ready
+    .then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 650,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    })
+    .catch(() => {
+      // Ignore aborted transition cleanly
+    });
+}
+
+export function ThemeToggle() {
+  const theme = useThemeMode();
+
+  const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
+    const y = event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
+    toggleColorSchemeWithRipple({ x, y });
+  };
+
+  const label =
+    theme === "light" ? "Switch to dark theme" : "Switch to light theme";
+
+  return (
+    <button
+      type="button"
+      onClick={handleToggle}
+      aria-label={label}
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--border-strong)]"
+    >
+      {theme === "dark" ? (
+        <>
+          <Sun className="theme-icon-pop h-3.5 w-3.5 text-[#f59e0b]" aria-hidden="true" />
+          <span className="hidden sm:inline">Light</span>
+        </>
+      ) : (
+        <>
+          <Moon className="theme-icon-pop h-3.5 w-3.5 text-[#2563eb]" aria-hidden="true" />
+          <span className="hidden sm:inline">Dark</span>
+        </>
+      )}
+    </button>
+  );
+}

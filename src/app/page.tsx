@@ -1,0 +1,635 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  Command,
+  Copy,
+  FileText,
+  Gamepad2,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import {
+  ThemeToggle,
+  toggleColorSchemeWithRipple,
+} from "@/components/ThemeToggle";
+import { CursorPet } from "@/components/CursorPet";
+import { Desk3DRoom } from "@/components/Desk3DRoom";
+import { FannedProjectDeck } from "@/components/FannedProjectDeck";
+import { WorkGridSection } from "@/components/WorkGridSection";
+import { ServicesAccordion } from "@/components/ServicesAccordion";
+import { ProofDeck } from "@/components/ProofDeck";
+import { NotesSlider } from "@/components/NotesSlider";
+import { StackFilterGrid } from "@/components/StackFilterGrid";
+import { TimezoneWidget } from "@/components/TimezoneWidget";
+import { ProjectSpecDialog } from "@/components/ProjectSpecDialog";
+import { CommandMenu } from "@/components/CommandMenu";
+import { MiniGameDialog } from "@/components/MiniGameDialog";
+import { playClickSound } from "@/utils/sound";
+import {
+  EXPERIENCE_TIMELINE,
+  PROFILE,
+  PROJECTS,
+  WORKFLOW_STEPS,
+  type ProjectCardItem,
+} from "@/data/portfolio";
+
+const GREETINGS = ["Namaste", "Hello", "Hola", "Bonjour", "Ni hao"];
+
+export default function HomePage() {
+  const [inspectedProject, setInspectedProject] =
+    useState<ProjectCardItem | null>(null);
+  const [cmdkOpen, setCmdkOpen] = useState(false);
+  const [gameOpen, setGameOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [greetingIndex, setGreetingIndex] = useState(0);
+
+  // Sync shareable ?project=<id> query param on initial load
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("project");
+    if (!id) return;
+    const match = PROJECTS.find((p) => p.id === id);
+    if (match) {
+      queueMicrotask(() => setInspectedProject(match));
+    }
+  }, []);
+
+  const openProjectWithDeepLink = useCallback((project: ProjectCardItem) => {
+    setInspectedProject(project);
+    const url = new URL(window.location.href);
+    url.searchParams.set("project", project.id);
+    window.history.replaceState({}, "", url.toString());
+  }, []);
+
+  const closeProjectWithDeepLink = useCallback(() => {
+    setInspectedProject(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("project");
+    window.history.replaceState({}, "", url.toString());
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdkOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setGreetingIndex((i) => (i + 1) % GREETINGS.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      playClickSound(soundEnabled, 660);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2600);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  }, [soundEnabled]);
+
+  const handleAskCapability = (topic: string) => {
+    if (topic.includes("Backend")) openProjectWithDeepLink(PROJECTS[0]);
+    else if (topic.includes("Data")) openProjectWithDeepLink(PROJECTS[3]);
+    else if (topic.includes("AI")) openProjectWithDeepLink(PROJECTS[1]);
+    else openProjectWithDeepLink(PROJECTS[2]);
+  };
+
+  return (
+    <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      {/* Floating Centered Pill Navigation */}
+      <header className="pointer-events-none fixed top-3 right-0 left-0 z-40 flex justify-center px-4">
+        <div className="pill-nav pointer-events-auto flex items-center gap-1 rounded-full p-1.5 shadow-[0_8px_28px_rgba(20,20,15,0.08)] sm:gap-1.5">
+          <a
+            href="#"
+            className="inline-flex h-9 items-center gap-2 rounded-full pl-1.5 pr-2.5 text-sm font-bold tracking-tight text-[var(--text-primary)]"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-[#14140f] bg-[var(--tone-yellow)] font-[family-name:var(--font-pixel)] text-sm font-bold text-[#14140f]"
+            >
+              K
+            </span>
+            <span className="hidden sm:inline">{PROFILE.firstName}</span>
+          </a>
+
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+            {[
+              { label: "Work", href: "#work" },
+              { label: "Sandboxes", href: "#craft" },
+              { label: "Process", href: "#process" },
+              { label: "Experience", href: "#experience" },
+              { label: "Notes", href: "#notes" },
+              { label: "Contact", href: "#contact" },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => playClickSound(soundEnabled, 460)}
+                className="rounded-full px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => {
+              playClickSound(soundEnabled, 520);
+              setCmdkOpen(true);
+            }}
+            aria-label="Open quick menu (Ctrl+K)"
+            className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <Command className="h-3 w-3" aria-hidden="true" />
+            <span>K</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundEnabled;
+              setSoundEnabled(next);
+              playClickSound(next, 680);
+            }}
+            aria-label={soundEnabled ? "Mute tactile UI sounds" : "Enable tactile UI sounds"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-[#10b981]" aria-hidden="true" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </button>
+
+          <ThemeToggle />
+
+          <a
+            href={PROFILE.links.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => playClickSound(soundEnabled, 580)}
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-[var(--ink)] px-3.5 text-xs font-semibold text-[var(--paper-contrast)] transition-opacity hover:opacity-90"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Resume</span>
+          </a>
+        </div>
+      </header>
+
+      <CursorPet />
+
+      <main id="main-content" tabIndex={-1} className="outline-none">
+        {/* HERO — INTRO + 3D WORKSTATION + STICKERS + FANNED TEMPLATE DECK */}
+        <section className="relative overflow-hidden px-5 pt-28 pb-16 sm:px-8 sm:pt-32 sm:pb-24">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                Hi, I&rsquo;m {PROFILE.firstName} · Software Engineer from India
+              </p>
+
+              <h1 className="mt-4 text-4xl leading-[1.04] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.5rem]">
+                I love designing{" "}
+                <span className="font-[family-name:var(--font-pixel)] font-normal text-[#2563eb]">
+                  resilient
+                </span>{" "}
+                backends &amp; bringing{" "}
+                <span className="font-[family-name:var(--font-pixel)] font-normal text-[#d97706]">
+                  systems
+                </span>{" "}
+                to life.
+              </h1>
+
+              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+                Former AI Intern at <strong>Cisco</strong> · B.E. Computer Engineering
+                (&rsquo;27). Building distributed FastAPI/Node services, polyglot DBs,
+                and verified LLM guardrails.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+                <a
+                  href="#work"
+                  onClick={() => playClickSound(soundEnabled, 540)}
+                  className="chunk chunk-yellow inline-flex h-12 items-center gap-2 px-6 text-xs"
+                >
+                  See my work
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => playClickSound(soundEnabled, 480)}
+                  className="chunk inline-flex h-12 items-center gap-2 px-6 text-xs"
+                >
+                  Let&rsquo;s talk
+                </a>
+              </div>
+            </div>
+
+            {/* Bright 3D Interactive Workstation */}
+            <Desk3DRoom soundEnabled={soundEnabled} />
+
+            {/* Reference-Inspired Fanned Template Cards (Click directly to inspect!) */}
+            <div className="mt-8">
+              <FannedProjectDeck
+                projects={PROJECTS}
+                selectedId={inspectedProject?.id ?? PROJECTS[0].id}
+                soundEnabled={soundEnabled}
+                onInspectProject={openProjectWithDeepLink}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* SELECTED WORK GRID ("THINGS I BUILT RECENTLY") */}
+        <section
+          id="work"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                  SELECTED WORK
+                </div>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  Things I built recently
+                </h2>
+              </div>
+              <a
+                href={PROFILE.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="chunk inline-flex h-11 items-center gap-2 px-4 text-xs"
+              >
+                View all
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <WorkGridSection
+              projects={PROJECTS}
+              onOpenProject={(p) => {
+                playClickSound(soundEnabled, 560);
+                openProjectWithDeepLink(p);
+              }}
+            />
+          </div>
+        </section>
+
+        {/* INTERACTIVE ENGINEERING SANDBOXES ("I CAN HELP YOU BUILD") */}
+        <section
+          id="craft"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                  LIVE ENGINEERING SANDBOXES
+                </div>
+                <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  Test how my systems behave
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm text-[var(--text-secondary)]">
+                Expand any slab to test advisory locking, polyglot queries, NetSage
+                fault checks, or AttendIQ check-in rules live.
+              </p>
+            </div>
+
+            <ServicesAccordion
+              soundEnabled={soundEnabled}
+              onAskAbout={handleAskCapability}
+            />
+          </div>
+        </section>
+
+        {/* HOW I WORK + LIVE TIMEZONES */}
+        <section
+          id="process"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              HOW I WORK
+            </div>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+              Remote, on your hours
+            </h2>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {WORKFLOW_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
+                >
+                  <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                    <span>{item.step}</span>
+                    <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
+                      {item.tag}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {item.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <TimezoneWidget />
+            </div>
+          </div>
+        </section>
+
+        {/* EXPERIENCE & EDUCATION */}
+        <section
+          id="experience"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+              EXPERIENCE
+            </div>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+              Where I&rsquo;ve worked
+            </h2>
+
+            <div className="mt-10 grid gap-5 md:grid-cols-2">
+              {EXPERIENCE_TIMELINE.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-7"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="rounded-full border border-[#14140f]/20 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#14140f]"
+                      style={{ backgroundColor: item.accent }}
+                    >
+                      {item.period}
+                    </span>
+                    <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
+                      {item.location}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
+                    {item.role} · {item.org}
+                  </h3>
+
+                  <ul className="mt-4 space-y-2.5">
+                    {item.highlights.map((bullet) => (
+                      <li
+                        key={bullet}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full border border-[#14140f]"
+                          style={{ backgroundColor: item.accent }}
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {item.link ? (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent)] hover:underline"
+                    >
+                      {item.linkLabel}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* DRAGGABLE PROOF STACK ("drag me <->") */}
+        <section className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-6xl">
+            <ProofDeck />
+          </div>
+        </section>
+
+        {/* FIELD NOTES SLIDER ("THINGS I'M FIGURING OUT") */}
+        <section
+          id="notes"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10">
+              <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                NOTES
+              </div>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                Things I&rsquo;m figuring out
+              </h2>
+            </div>
+
+            <NotesSlider />
+          </div>
+        </section>
+
+        {/* FILTERABLE STACK */}
+        <section className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-8">
+              <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                TECHNICAL STACK
+              </div>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                Tools I ship with
+              </h2>
+            </div>
+
+            <StackFilterGrid />
+          </div>
+        </section>
+
+        {/* EDITORIAL CONTACT ("GOT AN ENGINEERING TEAM?" + GREETING CYCLER) */}
+        <section
+          id="contact"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 pt-20 pb-14 sm:px-8 sm:pt-28"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-sm shadow-xs">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[#10b981]"
+              />
+              <span className="font-[family-name:var(--font-pixel)] text-base">
+                {GREETINGS[greetingIndex]}
+              </span>
+              <span className="text-[var(--text-secondary)]">
+                · Open for 2027 SDE Roles
+              </span>
+            </div>
+
+            <div className="grid gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h2 className="text-5xl leading-[0.94] font-bold tracking-[-0.05em] text-[var(--text-primary)] sm:text-7xl lg:text-8xl">
+                  Got an engineering team?
+                </h2>
+                <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--text-secondary)]">
+                  Tell me what you&rsquo;re building. I reply within a day, usually
+                  faster.
+                </p>
+
+                <div className="mt-8 flex flex-wrap gap-3.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="chunk chunk-yellow inline-flex h-13 items-center gap-2 px-5 text-xs"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                        Copied!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" aria-hidden="true" />
+                        Copy {PROFILE.email}
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href={PROFILE.links.resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="chunk inline-flex h-13 items-center gap-2 px-5 text-xs"
+                  >
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    Resume PDF
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 self-end lg:col-span-5">
+                {[
+                  { label: "GitHub", sub: PROFILE.handle, href: PROFILE.links.github },
+                  { label: "LinkedIn", sub: "krishnarajsingh06", href: PROFILE.links.linkedin },
+                  { label: "LeetCode", sub: "Krishnaraj_007", href: PROFILE.links.leetcode },
+                  { label: "X / Twitter", sub: "@codee_99", href: PROFILE.links.x },
+                  { label: "Linktree", sub: "Krishnaraj_06", href: PROFILE.links.linktree },
+                  { label: "Telephone", sub: PROFILE.phone, href: "tel:+919699588803" },
+                ].map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={link.href.startsWith("http") ? "_blank" : undefined}
+                    rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--ink)]"
+                  >
+                    <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </div>
+                    <div className="mt-2 truncate text-sm font-bold text-[var(--text-primary)]">
+                      {link.sub}
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* SIGNATURE FOOTER ("Tap to play CI Catcher") */}
+      <footer className="px-5 pb-10 sm:px-8">
+        <div className="mx-auto grid max-w-6xl items-center gap-4 border-t border-[var(--border-subtle)] pt-6 font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)] md:grid-cols-3">
+          <div>
+            Created with coffee, late nights &amp; pytest. · © 2026 {PROFILE.name}
+          </div>
+
+          <div className="md:justify-self-center">
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound(soundEnabled, 620);
+                setGameOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--ink)]"
+            >
+              <Gamepad2 className="h-3.5 w-3.5 text-[#2563eb]" aria-hidden="true" />
+              Tap to play CI Catcher
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4 md:justify-self-end">
+            <button
+              type="button"
+              onClick={() => setCmdkOpen(true)}
+              className="underline hover:text-[var(--text-primary)]"
+            >
+              Ctrl/Cmd+K Menu
+            </button>
+            <a
+              href={PROFILE.links.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[var(--text-primary)]"
+            >
+              A4 Resume
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Accessible Live Copy Toast */}
+      <div
+        aria-live="polite"
+        className={`pointer-events-none fixed right-6 bottom-6 z-50 rounded-2xl border-2 border-[#14140f] bg-[var(--tone-yellow)] px-4 py-3 font-[family-name:var(--font-mono)] text-xs font-bold text-[#14140f] shadow-[3px_4px_0_#14140f] transition-all duration-300 ${
+          copied ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
+        }`}
+      >
+        {copied ? `Copied ${PROFILE.email}` : ""}
+      </div>
+
+      <ProjectSpecDialog
+        project={inspectedProject}
+        onClose={closeProjectWithDeepLink}
+      />
+
+      <CommandMenu
+        open={cmdkOpen}
+        onClose={() => setCmdkOpen(false)}
+        onInspectProject={openProjectWithDeepLink}
+        onCopyEmail={handleCopyEmail}
+        onToggleTheme={() => toggleColorSchemeWithRipple()}
+      />
+
+      <MiniGameDialog open={gameOpen} onClose={() => setGameOpen(false)} />
+    </div>
+  );
+}
