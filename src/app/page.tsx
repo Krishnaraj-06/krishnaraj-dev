@@ -9,6 +9,10 @@ import {
   Copy,
   FileText,
   Gamepad2,
+  Github,
+  Linkedin,
+  Mail,
+  Play,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -18,6 +22,7 @@ import {
 } from "@/components/ThemeToggle";
 import { CursorPet } from "@/components/CursorPet";
 import { SymbioteCanvas } from "@/components/SymbioteCanvas";
+import { SignalPostTotem } from "@/components/SignalPostTotem";
 import { Desk3DRoom } from "@/components/Desk3DRoom";
 import { FannedProjectDeck } from "@/components/FannedProjectDeck";
 import { WorkGridSection } from "@/components/WorkGridSection";
@@ -47,6 +52,7 @@ export default function HomePage() {
   const [gameOpen, setGameOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [selectedCraft, setSelectedCraft] = useState<string>("motion");
   const [greetingIndex, setGreetingIndex] = useState(0);
 
   // Sync shareable ?project=<id> query param on initial load
@@ -200,48 +206,183 @@ export default function HomePage() {
       <SymbioteCanvas />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
-        {/* HERO — INTRO + 3D WORKSTATION + STICKERS + FANNED TEMPLATE DECK */}
+        {/* HERO — SPLIT EDITORIAL STUDIO + INTERACTIVE SIGNAL TOTEM + 3D WORKSTATION + FANNED DECK */}
         <section className="relative overflow-hidden px-5 pt-28 pb-16 sm:px-8 sm:pt-32 sm:pb-24">
           <div className="mx-auto max-w-6xl">
-            <div className="mx-auto max-w-3xl text-center">
-              <p className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
-                Hi, I&rsquo;m {PROFILE.firstName} · Software Engineer from India
-              </p>
+            <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+              {/* LEFT: Editorial Intro + Figma-Handled Interactive Headline + About/Stack Matrix */}
+              <div className="text-left">
+                <p className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                  Hi, I&rsquo;m {PROFILE.firstName} · Software Engineer from India
+                </p>
 
-              <h1 className="mt-4 text-4xl leading-[1.04] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-6xl lg:text-[4.5rem]">
-                I love designing{" "}
-                <span className="font-[family-name:var(--font-pixel)] font-normal text-[#2563eb]">
-                  resilient
-                </span>{" "}
-                backends &amp; bringing{" "}
-                <span className="font-[family-name:var(--font-pixel)] font-normal text-[#d97706]">
-                  systems
-                </span>{" "}
-                to life.
-              </h1>
+                <h1 className="mt-3 text-4xl leading-[1.06] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.45rem]">
+                  I&rsquo;m {PROFILE.firstName}. I design &amp; engineer resilient{" "}
+                  <span className="font-[family-name:var(--font-pixel)] font-normal text-[#2563eb]">
+                    systems
+                  </span>
+                  .
+                </h1>
 
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-                Former AI Intern at <strong>Cisco</strong> · B.E. Computer Engineering
-                (&rsquo;27). Building distributed FastAPI/Node services, polyglot DBs,
-                and verified LLM guardrails.
-              </p>
+                {/* Interactive Figma Selection Line ("I work in backends, pipelines and ▶ motion.") */}
+                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-xl font-medium tracking-tight text-[var(--text-secondary)] sm:text-2xl">
+                  <span>I build in</span>
 
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-                <a
-                  href="#work"
-                  onClick={() => playClickSound(soundEnabled, 540)}
-                  className="chunk chunk-yellow inline-flex h-12 items-center gap-2 px-6 text-xs"
-                >
-                  See my work
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="#contact"
-                  onClick={() => playClickSound(soundEnabled, 480)}
-                  className="chunk inline-flex h-12 items-center gap-2 px-6 text-xs"
-                >
-                  Let&rsquo;s talk
-                </a>
+                  {(
+                    [
+                      { id: "backends", label: "backends", dim: "FastAPI · Node" },
+                      { id: "pipelines", label: "pipelines", dim: "PG · Neo4j" },
+                      { id: "motion", label: "motion", dim: "▶ 60fps UI", hasPlay: true },
+                    ] as const
+                  ).map((item, idx) => (
+                    <span key={item.id} className="inline-flex items-center gap-1.5">
+                      {idx === 2 && (
+                        <span className="text-[var(--text-muted)]">and</span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playClickSound(soundEnabled, 600);
+                          setSelectedCraft(item.id);
+                        }}
+                        onMouseEnter={() => setSelectedCraft(item.id)}
+                        data-selected={selectedCraft === item.id ? "true" : "false"}
+                        className="figma-word cursor-pointer font-semibold text-[var(--text-primary)] focus-visible:outline-none"
+                      >
+                        <span className="figma-word-box" aria-hidden="true">
+                          <span className="figma-handle -top-[3px] -left-[3px]" />
+                          <span className="figma-handle -top-[3px] -right-[3px]" />
+                          <span className="figma-handle -bottom-[3px] -left-[3px]" />
+                          <span className="figma-handle -bottom-[3px] -right-[3px]" />
+                          <span className="absolute -top-5 left-0 rounded bg-[#2563eb] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[9px] font-semibold whitespace-nowrap text-white">
+                            {item.dim}
+                          </span>
+                        </span>
+                        {"hasPlay" in item && item.hasPlay && (
+                          <Play
+                            className="mr-1 inline h-4 w-4 fill-current text-[#2563eb]"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span>{item.label}</span>
+                      </button>
+                      {idx === 0 && <span>,</span>}
+                    </span>
+                  ))}
+                  <span>.</span>
+                </div>
+
+                {/* Compact Editorial About + Stack Matrix */}
+                <div className="mt-7 space-y-5 border-t border-[var(--border-subtle)] pt-5">
+                  <div>
+                    <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      ABOUT
+                    </div>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                      Computer Engineering (&rsquo;27) undergraduate and former{" "}
+                      <strong className="text-[var(--text-primary)]">
+                        AI Intern at Cisco
+                      </strong>{" "}
+                      &amp;{" "}
+                      <strong className="text-[var(--text-primary)]">
+                        Elevate Labs
+                      </strong>
+                      . I architect concurrency-safe backends, graph &amp; vector data
+                      systems, and deterministic guardrails around LLMs.
+                    </p>
+                  </div>
+
+                  <div>
+                    <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      STACK
+                    </div>
+                    <dl className="mt-2 grid gap-1.5 text-xs">
+                      <div className="flex flex-wrap gap-x-4">
+                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
+                          Backend
+                        </dt>
+                        <dd className="font-medium text-[var(--text-primary)]">
+                          Python · FastAPI · Node.js · Express · C++ · C# / .NET
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap gap-x-4">
+                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
+                          Data &amp; AI
+                        </dt>
+                        <dd className="font-medium text-[var(--text-primary)]">
+                          PostgreSQL · Neo4j · Qdrant · pgvector · PyTorch · RAG
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap gap-x-4">
+                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
+                          Motion &amp; UI
+                        </dt>
+                        <dd className="font-medium text-[var(--text-primary)]">
+                          Next.js · React 19 · TypeScript · Three.js · View Transitions
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+
+                {/* CTAs + Quick Social Strip */}
+                <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                  <a
+                    href="#work"
+                    onClick={() => playClickSound(soundEnabled, 540)}
+                    className="chunk chunk-yellow inline-flex h-11 items-center gap-2 px-5 text-xs"
+                  >
+                    See my work
+                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="#contact"
+                    onClick={() => playClickSound(soundEnabled, 480)}
+                    className="chunk inline-flex h-11 items-center gap-2 px-5 text-xs"
+                  >
+                    Let&rsquo;s talk
+                  </a>
+
+                  <div className="ml-1 flex items-center gap-1.5">
+                    <a
+                      href={PROFILE.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub profile"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
+                    >
+                      <Github className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={PROFILE.links.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn profile"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
+                    >
+                      <Linkedin className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      aria-label="Send email"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT: Checkered Studio Backdrop + Interactive Signal Post Totem */}
+              <div className="studio-checkerboard relative rounded-[32px] border border-[var(--border-subtle)] p-4 sm:p-6">
+                <SignalPostTotem
+                  soundEnabled={soundEnabled}
+                  onToggleSound={() => {
+                    const next = !soundEnabled;
+                    setSoundEnabled(next);
+                    playClickSound(next, 680);
+                  }}
+                />
               </div>
             </div>
 
@@ -263,7 +404,7 @@ export default function HomePage() {
         {/* SELECTED WORK GRID ("THINGS I BUILT RECENTLY") */}
         <section
           id="work"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

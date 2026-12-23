@@ -107,9 +107,13 @@ function WorkCardVisual({ project }: { project: ProjectCardItem }) {
 
 function WorkCard({
   project,
+  isFocused,
+  onHover,
   onOpen,
 }: {
   project: ProjectCardItem;
+  isFocused: boolean;
+  onHover: (id: string | null) => void;
   onOpen: (p: ProjectCardItem) => void;
 }) {
   const [coords, setCoords] = useState({ x: 50, y: 50, active: false });
@@ -123,8 +127,27 @@ function WorkCard({
     });
   };
 
+  const tiltX = coords.active ? ((50 - coords.y) / 50) * 3.5 : 0;
+  const tiltY = coords.active ? ((coords.x - 50) / 50) * 4.5 : 0;
+
   return (
-    <article className="work-card flex h-full flex-col rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 shadow-[0_8px_24px_rgba(20,20,15,0.05)]">
+    <article
+      id={`work-card-${project.id}`}
+      onPointerEnter={() => onHover(project.id)}
+      onPointerLeave={() => onHover(null)}
+      style={{
+        transform: coords.active
+          ? `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(
+              2
+            )}deg) translateY(-4px)`
+          : undefined,
+      }}
+      className={`work-card flex h-full flex-col rounded-[26px] border bg-[var(--bg-surface)] p-2.5 shadow-[0_8px_24px_rgba(20,20,15,0.05)] ${
+        isFocused
+          ? "border-[var(--ink)] shadow-[0_14px_34px_rgba(20,20,15,0.1)]"
+          : "border-[var(--border-subtle)]"
+      }`}
+    >
       <button
         type="button"
         onClick={() => onOpen(project)}
@@ -186,11 +209,67 @@ function WorkCard({
 }
 
 export function WorkGridSection({ projects, onOpenProject }: WorkGridSectionProps) {
+  const [activeId, setActiveId] = useState<string>(projects[0]?.id ?? "");
+
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {projects.map((p) => (
-        <WorkCard key={p.id} project={p} onOpen={onOpenProject} />
-      ))}
+    <div className="flex items-start gap-8">
+      <div className="grid flex-1 gap-5 md:grid-cols-2">
+        {projects.map((p) => (
+          <WorkCard
+            key={p.id}
+            project={p}
+            isFocused={activeId === p.id}
+            onHover={(id) => {
+              if (id) setActiveId(id);
+            }}
+            onOpen={onOpenProject}
+          />
+        ))}
+      </div>
+
+      {/* Sticky Right-Side Quick-Jump Index Rail (matching reference Projects rail) */}
+      <aside
+        aria-label="Projects quick index"
+        className="sticky top-24 hidden w-[210px] shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[0_8px_24px_rgba(20,20,15,0.04)] xl:block"
+      >
+        <div className="mb-2.5 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+          INDEX · {projects.length} SYSTEMS
+        </div>
+        <ul className="space-y-1">
+          {projects.map((p, idx) => {
+            const active = activeId === p.id;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  onMouseEnter={() => setActiveId(p.id)}
+                  onClick={() => {
+                    setActiveId(p.id);
+                    onOpenProject(p);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
+                    active
+                      ? "bg-[var(--bg-elevated)] font-semibold text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full border border-[#14140f]/40"
+                      style={{ backgroundColor: p.tone }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{p.name}</span>
+                  </span>
+                  <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]">
+                    0{idx + 1}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </aside>
     </div>
   );
 }
