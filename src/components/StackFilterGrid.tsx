@@ -227,11 +227,12 @@ export function StackFilterGrid({
       return;
     }
 
-    document.startViewTransition(() => {
+    const vt = document.startViewTransition(() => {
       flushSync(() => {
         setActiveGroup(next);
       });
     });
+    vt.finished.catch(() => {});
   };
 
   const handleSelectSkill = (skill: SkillItem) => {
@@ -344,8 +345,8 @@ export function StackFilterGrid({
       </div>
 
       {/* Category Filter Bar + Live Spotlight Console */}
-      <div className="grid items-stretch gap-4 lg:grid-cols-12">
-        <div className="flex flex-wrap items-center gap-2 lg:col-span-6">
+      <div className="grid items-center gap-4 lg:grid-cols-12">
+        <div className="flex flex-wrap items-center gap-2 lg:col-span-5">
           {SKILL_GROUPS.map((group) => {
             const isSelected = group.id === activeGroup;
             const count =
@@ -356,7 +357,7 @@ export function StackFilterGrid({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => handleFilter(group.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
                   isSelected
                     ? "border-2 border-[var(--ink)] bg-[var(--text-primary)] text-[var(--bg-canvas)] shadow-[2px_3px_0_var(--ink)]"
                     : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:-translate-y-0.5 hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
@@ -379,7 +380,7 @@ export function StackFilterGrid({
         </div>
 
         {/* Live Selected Tool Proof Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--bg-surface)] px-4 py-3 shadow-[3px_4px_0_var(--ink)] lg:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--bg-surface)] px-4 py-3 shadow-[3px_4px_0_var(--ink)] sm:flex-nowrap lg:col-span-7">
           <div className="flex min-w-0 items-center gap-3">
             <CategoryGlyph
               category={selectedSkill.category}
@@ -420,16 +421,23 @@ export function StackFilterGrid({
         </div>
       </div>
 
-      {/* Balanced 4-Col Interactive Pointer-Spotlight Grid (Zero Orphans) */}
+      {/* Balanced Interactive Pointer-Spotlight Bento Grid (Zero Orphans) */}
       <div
         key={activeGroup}
         ref={gridRef}
-        className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        className={`grid gap-3.5 sm:grid-cols-2 ${
+          visibleSkills.length === 8
+            ? "lg:grid-cols-4"
+            : visibleSkills.length <= 6
+              ? "lg:grid-cols-3"
+              : "lg:grid-cols-3 xl:grid-cols-4"
+        }`}
       >
-        {visibleSkills.map((skill) => {
+        {visibleSkills.map((skill, idx) => {
           const vtName = `skill-${skill.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
           const tone = CATEGORY_TONES[skill.category];
           const isSelected = selectedSkill.name === skill.name;
+          const spanLead = visibleSkills.length === 5 && idx === 0;
 
           return (
             <button
@@ -446,7 +454,9 @@ export function StackFilterGrid({
                   "--skill-tone": tone,
                 } as React.CSSProperties
               }
-              className="skill-card-interactive skill-card-vt group flex flex-col justify-between rounded-[20px] border border-[var(--border-subtle)] p-4 text-left"
+              className={`skill-card-interactive skill-card-vt group flex flex-col justify-between rounded-[20px] border border-[var(--border-subtle)] p-4 text-left ${
+                spanLead ? "lg:col-span-2" : ""
+              }`}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
