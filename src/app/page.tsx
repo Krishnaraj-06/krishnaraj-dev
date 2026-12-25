@@ -626,7 +626,7 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <StackFilterGrid />
+            <StackFilterGrid soundEnabled={soundEnabled} />
           </div>
         </section>
 

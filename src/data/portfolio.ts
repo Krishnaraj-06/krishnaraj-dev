@@ -86,14 +86,19 @@ export interface StickerItem {
   rotate: number;
 }
 
+export interface SkillItem {
+  name: string;
+  category: Exclude<SkillGroup["id"], "all">;
+  signal: string;
+  usedIn: string;
+  note: string;
+}
+
 export interface SkillGroup {
   id: "all" | "backend" | "data" | "ai" | "infra";
   label: string;
-  items: {
-    name: string;
-    category: Exclude<SkillGroup["id"], "all">;
-    note: string;
-  }[];
+  tone: string;
+  items: SkillItem[];
 }
 
 export const PROFILE = {
@@ -625,51 +630,57 @@ export const FIELD_NOTES: FieldNote[] = [
 ];
 
 export const SKILL_GROUPS: SkillGroup[] = [
-  { id: "all", label: "All Skills", items: [] },
+  { id: "all", label: "All Skills", tone: "#14140f", items: [] },
   {
     id: "backend",
     label: "Languages & Backend",
+    tone: "#8db8ff",
     items: [
-      { name: "Python", category: "backend", note: "FastAPI, Flask, asyncio, typed pipelines" },
-      { name: "C++", category: "backend", note: "Graphs, DP, algorithmic problem solving" },
-      { name: "TypeScript & JS", category: "backend", note: "Node.js, Express, Next.js, strict types" },
-      { name: "FastAPI", category: "backend", note: "Async REST APIs, Pydantic validation, lifespan" },
-      { name: "Node.js & Express", category: "backend", note: "Modular routes, JWT RBAC, rate limiters" },
-      { name: "Socket.IO", category: "backend", note: "Real-time room-scoped attendance streams" },
-      { name: "C# & .NET", category: "backend", note: "Typed OOP application foundations" },
+      { name: "Python", category: "backend", signal: "Async", usedIn: "AgentGraph · NetSage · KisanCare", note: "FastAPI, Flask, asyncio pipelines" },
+      { name: "C++", category: "backend", signal: "O(V+E)", usedIn: "Core DSA & Systems", note: "Graphs, DP, algorithmic problem solving" },
+      { name: "TypeScript & JS", category: "backend", signal: "Strict", usedIn: "AgentGraph · AttendIQ · Portfolio", note: "Node.js, Express, Next.js typed modules" },
+      { name: "FastAPI", category: "backend", signal: "19 APIs", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Async REST APIs, Pydantic validation" },
+      { name: "Node.js & Express", category: "backend", signal: "40 APIs", usedIn: "AttendIQ", note: "Modular routes, JWT RBAC, rate limiters" },
+      { name: "Socket.IO", category: "backend", signal: "Live WS", usedIn: "AttendIQ", note: "Room-scoped attendance streams" },
+      { name: "Next.js & React", category: "backend", signal: "RSC + UI", usedIn: "AgentGraph · CivicPulse · Portfolio", note: "App Router dashboards, MapLibre & interactive states" },
+      { name: "C# & .NET", category: "backend", signal: "OOP", usedIn: "Backend Foundations", note: "Typed application & service structures" },
     ],
   },
   {
     id: "data",
     label: "Databases & Vector",
+    tone: "#cdeb6a",
     items: [
-      { name: "PostgreSQL", category: "data", note: "Advisory locks, async SQLAlchemy, Alembic" },
-      { name: "PostGIS", category: "data", note: "Geography(POINT, 4326) spatial queries" },
-      { name: "pgvector", category: "data", note: "384-d semantic similarity indexing" },
-      { name: "Neo4j", category: "data", note: "500-batch knowledge graph projections" },
-      { name: "Qdrant", category: "data", note: "1536-dim repository vector storage" },
-      { name: "SQLite / MySQL", category: "data", note: "ACID local persistence & relational schemas" },
+      { name: "PostgreSQL", category: "data", signal: "0ms Lock", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Advisory locks, async SQLAlchemy, Alembic" },
+      { name: "PostGIS", category: "data", signal: "SRID 4326", usedIn: "CivicPulse AI", note: "Geography(POINT) & Haversine proximity" },
+      { name: "pgvector", category: "data", signal: "384-d", usedIn: "CivicPulse AI", note: "Multilingual cosine similarity indexing" },
+      { name: "Neo4j", category: "data", signal: "500-Batch", usedIn: "AgentGraph-SE", note: "Batched knowledge graph projections" },
+      { name: "Qdrant", category: "data", signal: "1536-d", usedIn: "AgentGraph-SE", note: "Semantic repository vector search" },
+      { name: "SQLite / MySQL", category: "data", signal: "ACID", usedIn: "AttendIQ · KisanCare AI", note: "Zero-overhead transactional schemas" },
     ],
   },
   {
     id: "ai",
     label: "AI / ML & Guardrails",
+    tone: "#bfaef5",
     items: [
-      { name: "PyTorch", category: "ai", note: "ConvNeXt + Swin ensembles, temperature scaling" },
-      { name: "FAISS RAG", category: "ai", note: "IndexFlatIP retrieval + MiniLM embeddings" },
-      { name: "Deterministic Validators", category: "ai", note: "Schema gates, confidence thresholds, HITL" },
-      { name: "Grad-CAM", category: "ai", note: "Spatial attribution for crop disease models" },
+      { name: "PyTorch", category: "ai", signal: "0.70 Gate", usedIn: "KisanCare AI", note: "ConvNeXt + Swin calibrated ensembles" },
+      { name: "FAISS RAG", category: "ai", signal: "Top-5", usedIn: "KisanCare AI", note: "IndexFlatIP retrieval + MiniLM embeddings" },
+      { name: "Deterministic Validators", category: "ai", signal: "33 Rules", usedIn: "NetSage AI · UdaanOps", note: "Pure-Python gates, confidence caps & HITL" },
+      { name: "Grad-CAM", category: "ai", signal: "Heatmap", usedIn: "KisanCare AI", note: "Spatial attribution for crop disease models" },
+      { name: "pandas & OpenPyXL", category: "ai", signal: "<=5% Cap", usedIn: "UdaanOps", note: "NAType-safe reconciliation & formula logs" },
     ],
   },
   {
     id: "infra",
     label: "Cloud & Testing",
+    tone: "#ffd84d",
     items: [
-      { name: "AWS Cloud", category: "infra", note: "Cloud Architecting & Foundations Certified '26" },
-      { name: "Docker Compose", category: "infra", note: "Multi-service API, Postgres, Neo4j, Qdrant" },
-      { name: "GitHub Actions CI", category: "infra", note: "Automated lint, typecheck, build & test gates" },
-      { name: "pytest & node:test", category: "infra", note: "Unit, security & API integration verification" },
-      { name: "ruff & Alembic", category: "infra", note: "Static linting & reversible DB migrations" },
+      { name: "AWS Cloud", category: "infra", signal: "2x Cert", usedIn: "Cloud Architecting & Foundations", note: "VPCs, IAM boundaries & scalable workloads" },
+      { name: "Docker Compose", category: "infra", signal: "4-Svc", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Multi-service API, Postgres, Neo4j, Qdrant" },
+      { name: "GitHub Actions CI", category: "infra", signal: "CI Gate", usedIn: "All 6 Flagships", note: "Automated lint, typecheck, build & test runs" },
+      { name: "pytest & node:test", category: "infra", signal: "0-Skip", usedIn: "AgentGraph · AttendIQ · UdaanOps", note: "Unit, security & API integration suites" },
+      { name: "ruff & Alembic", category: "infra", signal: "Strict", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Static linting & reversible DB migrations" },
     ],
   },
 ];

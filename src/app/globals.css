@@ -683,6 +683,194 @@ dialog.cmdk-dialog::backdrop {
   }
 }
 
+/* Interactive Technical Stack Bento, Marquee & Stagger Animations */
+.stack-marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 5%,
+    black 95%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 5%,
+    black 95%,
+    transparent
+  );
+}
+
+.stack-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stack-marquee-track[data-dir="left"] {
+    animation: stackMarqueeLeft 36s linear infinite;
+  }
+
+  .stack-marquee-track[data-dir="right"] {
+    animation: stackMarqueeRight 40s linear infinite;
+  }
+
+  .stack-marquee-wrap:hover .stack-marquee-track,
+  .stack-marquee-wrap[data-paused="true"] .stack-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .stack-glyph-orbit {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: stackSpinSlow 14s linear infinite;
+  }
+
+  .skill-card-interactive:hover .stack-glyph-orbit,
+  .skill-card-interactive[data-selected="true"] .stack-glyph-orbit {
+    animation-duration: 3.5s;
+  }
+
+  .stack-glyph-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: stackNodePulse 2.4s ease-in-out infinite;
+  }
+
+  .stack-eq-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: stackEqPulse 1.4s ease-in-out infinite alternate;
+  }
+
+  .skill-card-interactive {
+    --stagger-time: 26ms;
+    animation: skillCardEnter 0.42s var(--ease-editorial) both;
+    animation-delay: calc(var(--sibling-index, 1) * var(--stagger-time));
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+    .skill-card-interactive {
+      animation-delay: calc(sibling-index() * var(--stagger-time));
+    }
+  }
+}
+
+/* Smooth view-transition rearrangements on Stack category filter switches */
+.skill-card-vt {
+  view-transition-class: skill-card;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.skill-card) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-editorial);
+}
+
+::view-transition-new(.skill-card):only-child {
+  animation: skillVtIn 0.35s var(--ease-editorial) both;
+}
+
+::view-transition-old(.skill-card):only-child {
+  animation: skillVtOut 0.22s ease-in both;
+}
+
+.skill-card-interactive {
+  position: relative;
+  background:
+    radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 15%),
+      color-mix(in srgb, var(--skill-tone, #8db8ff) 24%, transparent),
+      transparent 72%
+    ),
+    var(--bg-surface);
+  transition:
+    transform 0.24s var(--ease-editorial),
+    box-shadow 0.24s var(--ease-editorial),
+    border-color 0.2s ease;
+}
+
+.skill-card-interactive:hover,
+.skill-card-interactive[data-selected="true"] {
+  transform: translateY(-4px);
+  border-color: var(--ink);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+
+@keyframes stackMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes stackMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes stackSpinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stackNodePulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes stackEqPulse {
+  0% {
+    transform: scaleY(0.42);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes skillCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes skillVtIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.94);
+  }
+}
+
+@keyframes skillVtOut {
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
 @keyframes petIdleBreath {
   0%,
   100% {
