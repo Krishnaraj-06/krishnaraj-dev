@@ -216,7 +216,7 @@ export default function HomePage() {
                   Hi, I&rsquo;m {PROFILE.firstName} · Software Engineer from India
                 </p>
 
-                <h1 className="mt-3 text-4xl leading-[1.06] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.45rem]">
+                <h1 className="mt-3.5 text-4xl leading-[1.05] font-bold tracking-[-0.04em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.75rem]">
                   I&rsquo;m {PROFILE.firstName}. I design &amp; engineer resilient{" "}
                   <span className="font-[family-name:var(--font-pixel)] font-normal text-[#2563eb]">
                     systems
@@ -224,8 +224,8 @@ export default function HomePage() {
                   .
                 </h1>
 
-                {/* Interactive Figma Selection Line ("I work in backends, pipelines and ▶ motion.") */}
-                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-xl font-medium tracking-tight text-[var(--text-secondary)] sm:text-2xl">
+                {/* Interactive Figma Selection Line ("I build in backends, pipelines and ▶ motion.") */}
+                <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-xl font-medium tracking-tight text-[var(--text-secondary)] sm:text-2xl">
                   <span>I build in</span>
 
                   {(
@@ -272,61 +272,14 @@ export default function HomePage() {
                   <span>.</span>
                 </div>
 
-                {/* Compact Editorial About + Stack Matrix */}
-                <div className="mt-7 space-y-5 border-t border-[var(--border-subtle)] pt-5">
-                  <div>
-                    <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-                      ABOUT
-                    </div>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                      Computer Engineering (&rsquo;27) undergraduate and former{" "}
-                      <strong className="text-[var(--text-primary)]">
-                        AI Intern at Cisco
-                      </strong>{" "}
-                      &amp;{" "}
-                      <strong className="text-[var(--text-primary)]">
-                        Elevate Labs
-                      </strong>
-                      . I architect concurrency-safe backends, graph &amp; vector data
-                      systems, and deterministic guardrails around LLMs.
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-                      STACK
-                    </div>
-                    <dl className="mt-2 grid gap-1.5 text-xs">
-                      <div className="flex flex-wrap gap-x-4">
-                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
-                          Backend
-                        </dt>
-                        <dd className="font-medium text-[var(--text-primary)]">
-                          Python · FastAPI · Node.js · Express · C++ · C# / .NET
-                        </dd>
-                      </div>
-                      <div className="flex flex-wrap gap-x-4">
-                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
-                          Data &amp; AI
-                        </dt>
-                        <dd className="font-medium text-[var(--text-primary)]">
-                          PostgreSQL · Neo4j · Qdrant · pgvector · PyTorch · RAG
-                        </dd>
-                      </div>
-                      <div className="flex flex-wrap gap-x-4">
-                        <dt className="w-20 shrink-0 font-[family-name:var(--font-mono)] text-[var(--text-muted)]">
-                          Motion &amp; UI
-                        </dt>
-                        <dd className="font-medium text-[var(--text-primary)]">
-                          Next.js · React 19 · TypeScript · Three.js · View Transitions
-                        </dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
+                  Former AI Intern at{" "}
+                  <strong className="text-[var(--text-primary)]">Cisco</strong> · B.E.
+                  Computer Engineering (&rsquo;27).
+                </p>
 
                 {/* CTAs + Quick Social Strip */}
-                <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
                   <a
                     href="#work"
                     onClick={() => playClickSound(soundEnabled, 540)}
