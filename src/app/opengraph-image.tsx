@@ -76,7 +76,7 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", gap: "16px" }}>
           {[
             { label: "CISCO AI INTERN", bg: "#8db8ff" },
-            { label: "LEETCODE 72D STREAK", bg: "#cdeb6a" },
+            { label: "TOP 5 HACKATHON", bg: "#cdeb6a" },
             { label: "AWS CERTIFIED x2", bg: "#ffd84d" },
             { label: "6/6 CI GREEN", bg: "#f5a9cb" },
           ].map((badge) => (

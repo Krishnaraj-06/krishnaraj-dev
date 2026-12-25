@@ -30,6 +30,8 @@ export interface TimelineItem {
   org: string;
   location: string;
   accent: string;
+  stat: string;
+  pipeline: string[];
   link?: string;
   linkLabel?: string;
   highlights: string[];
@@ -49,6 +51,7 @@ export interface WorkflowStep {
   tag: string;
   title: string;
   detail: string;
+  visualType: "race" | "polyglot" | "guard" | "ship";
 }
 
 export interface FieldNote {
@@ -67,6 +70,8 @@ export interface FieldNote {
 export interface ProofCardItem {
   id: string;
   tone: string;
+  visualMetric: string;
+  flowPills: string[];
   quote: string;
   author: string;
   role: string;
@@ -109,9 +114,6 @@ export const PROFILE = {
     resume: "/resume.pdf",
   },
   metrics: {
-    leetcodeSolved: "147",
-    leetcodeStreak: "72-Day Streak",
-    leetcodeSplit: "55 Easy · 79 Med · 13 Hard",
     hackathon: "Top 5 / 50+ Teams",
     aws: "AWS Cloud Architecting & Foundations '26",
   },
@@ -127,9 +129,9 @@ export const DESK_STICKERS: StickerItem[] = [
     rotate: -6,
   },
   {
-    id: "streak",
-    label: "72D STREAK",
-    sub: "LeetCode · 147",
+    id: "hackathon",
+    label: "TOP 5 / 50+",
+    sub: "Hackathon '26",
     bg: "#cdeb6a",
     fg: "#14140f",
     rotate: 5,
@@ -430,25 +432,29 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
     step: "STEP 01",
     tag: "INVARIANT",
     title: "Map failures first",
-    detail: "Identify sync races, unauthenticated paths, bad GPS/JSON inputs, and LLM failure modes before writing endpoints.",
+    detail: "Catch sync races, GPS spoofs, and invalid JSON before coding routes.",
+    visualType: "race",
   },
   {
     step: "STEP 02",
     tag: "SCHEMA",
     title: "Pick the store",
-    detail: "Separate relational invariants, graph traversals, and vector similarity cleanly instead of cramming everything into one table.",
+    detail: "Split relational, graph, and vector queries cleanly per workload.",
+    visualType: "polyglot",
   },
   {
     step: "STEP 03",
     tag: "GUARD",
     title: "Validate in code",
-    detail: "Enforce deterministic checks (ipaddress, Haversine, advisory locks, confidence thresholds) outside model prompts.",
+    detail: "Run deterministic rules outside prompts with strict schema gates.",
+    visualType: "guard",
   },
   {
     step: "STEP 04",
     tag: "CI GATE",
     title: "Ship with proof",
-    detail: "Run pytest, node:test, ruff, and Next/Vite builds automatically in GitHub Actions with branch protection.",
+    detail: "Gate every push behind pytest, node:test, ruff, and build CI.",
+    visualType: "ship",
   },
 ];
 
@@ -456,40 +462,50 @@ export const PROOF_CARDS: ProofCardItem[] = [
   {
     id: "p1",
     tone: "#ffd84d",
+    visualMetric: "3,423 → 12 Modules",
+    flowPills: ["40 REST APIs", "7 SQLite Tables", "5 node:test CI"],
     quote:
-      "Refactored a 3,423-line Node/Express monolith in AttendIQ into 12 clean modules, wired 40 REST endpoints across 7 SQLite tables, and verified check-in routes with 5 node:test integration specs.",
+      "Modularized AttendIQ into clean Express routes with geofenced, rate-limited QR sessions.",
     author: "AttendIQ Refactor",
     role: "Node.js · Express · Socket.IO · SQLite",
   },
   {
     id: "p2",
     tone: "#8db8ff",
+    visualMetric: "33/33 IP Rules",
+    flowPills: ["30 Cases", "8 Fault Domains", "15 HITL Traces"],
     quote:
-      "Engineered NetSage AI at Cisco: 33 deterministic Python ipaddress rules catch VLAN, DHCP, DNS, ACL, and gateway faults independently across a 30-case dataset with 15 human-audited traces.",
+      "Engineered NetSage AI at Cisco with deterministic Python validators gating LLM diagnostics.",
     author: "CISCO — AI Intern",
     role: "NetSage AI · Deterministic Guardrails",
   },
   {
     id: "p3",
     tone: "#cdeb6a",
+    visualMetric: "500-Batch Neo4j",
+    flowPills: ["pg_advisory_xact_lock", "Semaphore(10)", "Qdrant 1536d"],
     quote:
-      "Maintained a 72-day active problem-solving streak on LeetCode (Krishnaraj_007) with 147 problems solved across Graphs, Dynamic Programming, Trees, and Sliding Window patterns.",
-    author: "Algorithms & DSA",
-    role: "55 Easy · 79 Medium · 13 Hard (C++ / Python)",
-  },
-  {
-    id: "p4",
-    tone: "#f5a9cb",
-    quote:
-      "Prevented duplicate GitHub commit graph races in AgentGraph-SE using PostgreSQL pg_advisory_xact_lock transactions, SHA deduplication, Semaphore(10), and 500-record Neo4j batches.",
+      "Eliminated concurrent commit graph races in AgentGraph-SE via Postgres advisory locks.",
     author: "AgentGraph-SE",
     role: "FastAPI · PostgreSQL · Neo4j · Qdrant",
   },
   {
+    id: "p4",
+    tone: "#f5a9cb",
+    visualMetric: "32/32 Guardrail Tests",
+    flowPills: ["<= 5% Variance", "CRM Reconciled", "HITL Audit"],
+    quote:
+      "Built deterministic spend-guardrail pipelines and formula Excel exports for UdaanOps.",
+    author: "UdaanOps Pipeline",
+    role: "Python · FastAPI · SQLite · Pandas",
+  },
+  {
     id: "p5",
     tone: "#bfaef5",
+    visualMetric: "AWS Certified ×2",
+    flowPills: ["Cloud Architecting", "Foundations '26", "Top 5 / 50+ Teams"],
     quote:
-      "Earned AWS Certified Cloud Architecting and Cloud Foundations (2026) alongside a Top 5 / 50+ teams finish in college hackathon while pursuing B.E. Computer Engineering ('27).",
+      "Paired AWS Cloud certifications with Top 5 hackathon recognition during B.E. CE ('27).",
     author: "Cloud & Recognition",
     role: "University of Mumbai · B.E. Class of 2027",
   },
@@ -500,14 +516,15 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
     id: "cisco",
     period: "Jun 2026 – Aug 2026",
     role: "AI Intern",
-    org: "CISCO",
+    org: "Cisco",
     location: "Remote",
     accent: "#8db8ff",
+    stat: "33 Rules · 12 pytest",
+    pipeline: ["IOS Telemetry", "LLM JSON", "33 IP Rules", "15 HITL Queue"],
     link: "https://github.com/Krishnaraj-06/NetStage-AI",
     linkLabel: "Inspect NetSage AI",
     highlights: [
-      "Architected NetSage AI, pairing evidence-constrained LLM analysis with 33 pure-Python (ipaddress) rules across 30 scenarios and 8 fault domains.",
-      "Implemented schema validation, confidence calibration, and a 15-case human-in-the-loop audit log verified by 12 pytest CI tests.",
+      "Built NetSage AI pairing deterministic pure-Python ipaddress checks with HITL engineer approval.",
     ],
   },
   {
@@ -517,11 +534,12 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
     org: "Elevate Labs",
     location: "Remote",
     accent: "#cdeb6a",
+    stat: "4 Sprints · REST API",
+    pipeline: ["HTML/CSS/JS", "4 CRUD Routes", "Git Branches"],
     link: "https://github.com/Krishnaraj-06/Elevate-Labs-Projects-",
     linkLabel: "View Sprint Repo",
     highlights: [
-      "Built a 4-endpoint Express.js REST API (task-3-book-api) with modular CRUD routing alongside responsive HTML, CSS, and JavaScript web interfaces.",
-      "Delivered 4 sprint milestones using Git feature-branch workflows, DOM validation, and client error handling.",
+      "Shipped modular Express.js REST endpoints and responsive client interfaces across 4 sprints.",
     ],
   },
   {
@@ -531,20 +549,23 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
     org: "ICIT, Thane",
     location: "Mumbai, India",
     accent: "#ffd84d",
+    stat: "50+ Students Mentored",
+    pipeline: ["Responsive Web", "UI Debugging", "Git Workflows"],
     highlights: [
-      "Built responsive web interfaces and helped 50+ students debug frontend workflows, component structure, and Git collaboration.",
+      "Built web interfaces and mentored 50+ students in frontend structure, debugging, and Git.",
     ],
   },
   {
     id: "apshah",
     period: "Aug 2023 – May 2027",
     role: "B.E. in Computer Engineering",
-    org: "AP Shah Institute of Technology · University of Mumbai",
+    org: "A. P. Shah Institute of Technology",
     location: "Mumbai, India",
     accent: "#bfaef5",
+    stat: "Top 5 Hackathon · AWS ×2",
+    pipeline: ["DSA & Systems", "DBMS & Networks", "AWS Architecting '26"],
     highlights: [
-      "Coursework: Data Structures & Algorithms, Database Systems, Operating Systems, Computer Networks, AI.",
-      "Top 5 / 50+ teams in college hackathon · AWS Certified Cloud Architecting & Foundations (2026) · LeetCode (Krishnaraj_007): 147 solved, 72-day streak.",
+      "Top 5 / 50+ teams in college hackathon · AWS Cloud Architecting & Foundations Certified (2026).",
     ],
   },
 ];

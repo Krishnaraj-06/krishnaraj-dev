@@ -52,8 +52,8 @@ export function ProofDeck() {
           Code that holds up in interviews
         </h2>
         <p className="mt-4 max-w-md text-base leading-relaxed text-[var(--text-secondary)]">
-          No made-up vanity metrics. Swipe through verified milestones directly
-          from my GitHub commits, Cisco work, and LeetCode streak.
+          Verified engineering artifacts from my GitHub commits, Cisco work,
+          and automated CI suites.
         </p>
 
         <div className="mt-7 flex items-center gap-4">
@@ -120,24 +120,39 @@ export function ProofDeck() {
                       : ""
                   }`}
                 >
-                  <div className="font-[family-name:var(--font-pixel)] text-3xl leading-none opacity-60">
-                    &ldquo;
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-xl border-2 border-[#14140f] bg-white px-3 py-1 font-[family-name:var(--font-pixel)] text-lg font-bold tracking-tight text-[#14140f] shadow-[2px_3px_0_#14140f]">
+                        {card.visualMetric}
+                      </span>
+                      <span className="rounded-full border border-[#14140f]/25 bg-white/60 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold">
+                        VERIFIED
+                      </span>
+                    </div>
+
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {card.flowPills.map((pill) => (
+                        <span
+                          key={pill}
+                          className="rounded-lg border border-[#14140f]/20 bg-white/55 px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold"
+                        >
+                          {pill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  <p className="text-base font-medium leading-relaxed sm:text-lg">
+                  <p className="text-sm font-medium leading-relaxed sm:text-base">
                     {card.quote}
                   </p>
 
                   <div className="flex items-center justify-between border-t border-[#14140f]/15 pt-3">
                     <div>
-                      <div className="font-bold text-sm">{card.author}</div>
+                      <div className="text-sm font-bold">{card.author}</div>
                       <div className="font-[family-name:var(--font-mono)] text-[11px] opacity-80">
                         {card.role}
                       </div>
                     </div>
-                    <span className="rounded-full border border-[#14140f]/25 bg-white/50 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold">
-                      VERIFIED
-                    </span>
                   </div>
                 </div>
               );

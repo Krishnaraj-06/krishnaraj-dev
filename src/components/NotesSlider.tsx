@@ -42,15 +42,52 @@ export function NotesSlider() {
           >
             <div>
               <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] font-semibold">
-                <span>{note.topic}</span>
+                <span className="rounded-full border border-[#14140f]/20 bg-white/55 px-2.5 py-0.5">
+                  {note.topic}
+                </span>
                 <span>{note.date}</span>
               </div>
-              <h3 className="mt-5 text-2xl font-bold leading-[1.1] tracking-tight">
+
+              {/* Compact Visual Diagram Motif */}
+              <div className="mt-4 flex h-16 items-center justify-center rounded-xl border border-[#14140f]/15 bg-white/45 px-3">
+                {note.id === "advisory-locks" ? (
+                  <svg viewBox="0 0 220 44" className="h-10 w-full" aria-hidden="true">
+                    <rect x="6" y="10" width="52" height="24" rx="6" fill="#ffffff" stroke="#14140f" strokeWidth="1.8" />
+                    <text x="32" y="25" textAnchor="middle" fontSize="9" fontWeight="700" fill="#14140f">Sync x2</text>
+                    <path d="M62 22H88" stroke="#14140f" strokeWidth="1.8" strokeDasharray="3 2" />
+                    <rect x="90" y="7" width="40" height="30" rx="8" fill="#14140f" />
+                    <text x="110" y="25" textAnchor="middle" fontSize="9" fontWeight="700" fill="#ffd84d">LOCK</text>
+                    <path d="M134 22H158" stroke="#14140f" strokeWidth="1.8" />
+                    <rect x="160" y="10" width="54" height="24" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.8" />
+                    <text x="187" y="25" textAnchor="middle" fontSize="9" fontWeight="700" fill="#14140f">Neo4j</text>
+                  </svg>
+                ) : note.id === "deterministic-llm" ? (
+                  <svg viewBox="0 0 220 44" className="h-10 w-full" aria-hidden="true">
+                    <rect x="6" y="10" width="50" height="24" rx="6" fill="#ffffff" stroke="#14140f" strokeWidth="1.8" />
+                    <text x="31" y="25" textAnchor="middle" fontSize="9" fontWeight="700" fill="#14140f">LLM</text>
+                    <path d="M60 22H84" stroke="#14140f" strokeWidth="1.8" />
+                    <rect x="86" y="7" width="58" height="30" rx="8" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
+                    <text x="115" y="25" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#14140f">33 Rules</text>
+                    <path d="M148 22H166" stroke="#14140f" strokeWidth="1.8" />
+                    <rect x="168" y="10" width="46" height="24" rx="6" fill="#14140f" />
+                    <text x="191" y="25" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#cdeb6a">HITL</text>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 220 44" className="h-10 w-full" aria-hidden="true">
+                    <rect x="6" y="11" width="60" height="22" rx="6" fill="#ffffff" stroke="#14140f" strokeWidth="1.6" />
+                    <text x="36" y="25" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#14140f">pgvector</text>
+                    <rect x="74" y="11" width="58" height="22" rx="6" fill="#ffffff" stroke="#14140f" strokeWidth="1.6" />
+                    <text x="103" y="25" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#14140f">PostGIS</text>
+                    <path d="M136 22H154" stroke="#14140f" strokeWidth="1.8" />
+                    <rect x="156" y="8" width="58" height="28" rx="8" fill="#14140f" />
+                    <text x="185" y="25" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#f5a9cb">5-Signal</text>
+                  </svg>
+                )}
+              </div>
+
+              <h3 className="mt-4 text-xl font-bold leading-[1.15] tracking-tight">
                 {note.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed opacity-85">
-                {note.excerpt}
-              </p>
             </div>
 
             <div className="mt-6 flex items-center justify-between border-t border-[#14140f]/15 pt-3 text-sm font-semibold">

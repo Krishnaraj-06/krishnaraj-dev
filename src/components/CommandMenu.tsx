@@ -191,7 +191,7 @@ export function CommandMenu({
         id: "act-leetcode",
         group: "Quick Actions",
         label: "Open LeetCode Profile",
-        hint: "Krishnaraj_007 · 72d streak",
+        hint: "Krishnaraj_007 · C++ & Python",
         run: () => {
           window.open(PROFILE.links.leetcode, "_blank", "noopener,noreferrer");
           onClose();

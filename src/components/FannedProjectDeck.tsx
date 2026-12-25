@@ -161,7 +161,7 @@ export function FannedProjectDeck({
           aria-hidden="true"
           className="bubble-float-b pointer-events-none absolute top-1 right-10 z-30 rounded-full bg-[#2e9e6b] px-4 py-1.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-white shadow-lg"
         >
-          @LeetCode · 72d Streak
+          @AWS · Certified x2
           <span className="absolute right-6 -bottom-1.5 h-3 w-3 rotate-45 bg-[#2e9e6b]" />
         </div>
 

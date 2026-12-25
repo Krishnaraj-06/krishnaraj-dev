@@ -435,20 +435,67 @@ export default function HomePage() {
               {WORKFLOW_STEPS.map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
+                  className="flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs"
                 >
-                  <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    <span>{item.step}</span>
-                    <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
-                      {item.tag}
-                    </span>
+                  <div>
+                    <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      <span>{item.step}</span>
+                      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
+                        {item.tag}
+                      </span>
+                    </div>
+
+                    {/* Visual Workflow Micro-Diagram */}
+                    <div className="mt-4 flex h-16 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3">
+                      {item.visualType === "race" ? (
+                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                          <circle cx="24" cy="20" r="10" fill="#ff7a45" stroke="#14140f" strokeWidth="1.8" />
+                          <path d="M36 20H72" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" />
+                          <rect x="74" y="9" width="38" height="22" rx="6" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
+                          <text x="93" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">LOCK</text>
+                          <path d="M114 20H142" stroke="currentColor" strokeWidth="1.8" />
+                          <circle cx="154" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.8" />
+                        </svg>
+                      ) : item.visualType === "polyglot" ? (
+                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                          <rect x="8" y="9" width="48" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="32" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PGSQL</text>
+                          <rect x="66" y="9" width="48" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="90" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Neo4j</text>
+                          <rect x="124" y="9" width="48" height="22" rx="6" fill="#f5a9cb" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="148" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Qdrant</text>
+                        </svg>
+                      ) : item.visualType === "guard" ? (
+                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                          <rect x="10" y="9" width="46" height="22" rx="6" fill="#e9e7df" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="33" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">JSON</text>
+                          <path d="M58 20H78" stroke="currentColor" strokeWidth="1.8" />
+                          <polygon points="94,7 110,14 106,31 94,35 82,31 78,14" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
+                          <path d="M110 20H130" stroke="currentColor" strokeWidth="1.8" />
+                          <rect x="132" y="9" width="38" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="151" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PASS</text>
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                          <circle cx="28" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="28" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
+                          <path d="M40 20H66" stroke="currentColor" strokeWidth="1.8" />
+                          <circle cx="78" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="78" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
+                          <path d="M90 20H116" stroke="currentColor" strokeWidth="1.8" />
+                          <rect x="118" y="9" width="52" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" />
+                          <text x="144" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">DEPLOY</text>
+                        </svg>
+                      )}
+                    </div>
+
+                    <h3 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-snug text-[var(--text-secondary)]">
+                      {item.detail}
+                    </p>
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {item.detail}
-                  </p>
                 </div>
               ))}
             </div>
@@ -476,51 +523,65 @@ export default function HomePage() {
               {EXPERIENCE_TIMELINE.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-7"
+                  className="flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-7"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className="rounded-full border border-[#14140f]/20 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#14140f]"
-                      style={{ backgroundColor: item.accent }}
-                    >
-                      {item.period}
-                    </span>
-                    <span className="font-[family-name:var(--font-mono)] text-xs text-[var(--text-muted)]">
-                      {item.location}
-                    </span>
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className="rounded-full border border-[#14140f]/20 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#14140f]"
+                        style={{ backgroundColor: item.accent }}
+                      >
+                        {item.period}
+                      </span>
+                      <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)]">
+                        {item.stat}
+                      </span>
+                    </div>
+
+                    <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
+                      {item.role} · {item.org}
+                    </h3>
+
+                    {/* Visual Flow Strip */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+                      {item.pipeline.map((node, idx) => (
+                        <div key={node} className="inline-flex items-center gap-1.5">
+                          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)]">
+                            {node}
+                          </span>
+                          {idx < item.pipeline.length - 1 && (
+                            <span
+                              aria-hidden="true"
+                              className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]"
+                            >
+                              &rarr;
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="mt-3.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {item.highlights[0]}
+                    </p>
                   </div>
 
-                  <h3 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
-                    {item.role} · {item.org}
-                  </h3>
-
-                  <ul className="mt-4 space-y-2.5">
-                    {item.highlights.map((bullet) => (
-                      <li
-                        key={bullet}
-                        className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
+                    <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+                      {item.location}
+                    </span>
+                    {item.link ? (
+                      <a
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent)] hover:underline"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full border border-[#14140f]"
-                          style={{ backgroundColor: item.accent }}
-                        />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {item.link ? (
-                    <a
-                      href={item.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-5 inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[var(--accent)] hover:underline"
-                    >
-                      {item.linkLabel}
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
+                        {item.linkLabel}
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
                 </article>
               ))}
             </div>
