@@ -1,9 +1,17 @@
+export interface PipelineNodeDetail {
+  stage: string;
+  tech: string;
+  detail: string;
+  guard: string;
+}
+
 export interface ProjectCardItem {
   id: string;
   tag: string;
   year: string;
   name: string;
   tagline: string;
+  purpose: string;
   badgeText: string;
   period: string;
   role: string;
@@ -11,6 +19,7 @@ export interface ProjectCardItem {
   summary: string;
   challenge: string;
   architectureFlow: string[];
+  pipelineNodes: PipelineNodeDetail[];
   verifiedMetrics: string[];
   stack: string[];
   repoUrl: string;
@@ -86,19 +95,51 @@ export interface StickerItem {
   rotate: number;
 }
 
-export interface SkillItem {
+export type VaultDomainId =
+  | "languages"
+  | "backend"
+  | "frontend"
+  | "ai"
+  | "databases"
+  | "infra";
+
+export interface VaultTechItem {
   name: string;
-  category: Exclude<SkillGroup["id"], "all">;
-  signal: string;
-  usedIn: string;
-  note: string;
+  icon:
+    | "terminal"
+    | "cpu"
+    | "code"
+    | "layers"
+    | "server"
+    | "radio"
+    | "globe"
+    | "layout"
+    | "map"
+    | "brain"
+    | "search"
+    | "shield"
+    | "table"
+    | "database"
+    | "graph"
+    | "cloud"
+    | "box"
+    | "check"
+    | "git";
+  purpose: string;
+  projects: { label: string; projectId?: string }[];
 }
 
-export interface SkillGroup {
-  id: "all" | "backend" | "data" | "ai" | "infra";
-  label: string;
-  tone: string;
-  items: SkillItem[];
+export interface VaultTechGroup {
+  purposeLabel: string;
+  items: VaultTechItem[];
+}
+
+export interface VaultDomain {
+  id: VaultDomainId;
+  index: string;
+  title: string;
+  summary: string;
+  groups: VaultTechGroup[];
 }
 
 export const PROFILE = {
@@ -107,7 +148,7 @@ export const PROFILE = {
   handle: "Krishnaraj-06",
   headlineRole: "Software Development Engineer · Backend Engineer · AI/ML Enthusiast",
   location: "Mumbai, India",
-  university: "B.E. Computer Engineering '27 · AP Shah Institute of Technology (University of Mumbai)",
+  university: "B.E. Computer Engineering '27 · University of Mumbai",
   email: "singhkrishnaraj027@gmail.com",
   phone: "+91 9699588803",
   links: {
@@ -166,6 +207,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2026",
     name: "AgentGraph-SE",
     tagline: "Multi-tenant SE Knowledge Graph & Concurrency Engine",
+    purpose:
+      "Built for engineering teams drowning in scattered commits and PR history—maps repositories into a searchable graph so developers can trace dependencies and code ownership without duplicate sync bugs.",
     badgeText: "19 APIs · 500-Batch Neo4j",
     period: "Aug 2026 – Present",
     role: "Backend & Knowledge Graph Architecture",
@@ -179,6 +222,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "FastAPI (19 Endpoints)",
       "PostgreSQL + Advisory Locks",
       "Neo4j (500-Batch) + Qdrant (1536-d)",
+    ],
+    pipelineNodes: [
+      {
+        stage: "Next.js App Router",
+        tech: "TypeScript · React",
+        detail: "Serves multi-tenant workspace UI, commit inspection views, and JWT-authenticated sync triggers.",
+        guard: "Strict TypeScript + next lint verified in GitHub Actions CI.",
+      },
+      {
+        stage: "FastAPI (19 Endpoints)",
+        tech: "Python · asyncio.Semaphore(10)",
+        detail: "40 backend modules handling auth RBAC, GitHub ingestion pagination, and graph/vector orchestration.",
+        guard: "Concurrency cap via asyncio.Semaphore(10) prevents GitHub REST throttling.",
+      },
+      {
+        stage: "PostgreSQL + Advisory Locks",
+        tech: "Async SQLAlchemy · Alembic",
+        detail: "Persists 8 normalized relational tables with SHA-based commit deduplication.",
+        guard: "pg_advisory_xact_lock serializes simultaneous syncs on the same repository.",
+      },
+      {
+        stage: "Neo4j (500-Batch) + Qdrant (1536-d)",
+        tech: "Neo4j · Qdrant · Docker",
+        detail: "Projects commits, PRs, and files in 500-record batches alongside 1536-d code vectors.",
+        guard: "Idempotent MERGE writes ensure partial sync retries never duplicate nodes.",
+      },
     ],
     verifiedMetrics: [
       "19 FastAPI REST endpoints across 40 backend modules",
@@ -202,6 +271,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2026",
     name: "NetSage AI",
     tagline: "Deterministic Rule Engine + LLM Fault Diagnostics",
+    purpose:
+      "Built during my Cisco internship to help network engineers triage router and VLAN outages faster—pairing clear fault explanations with strict Python rules that block unsafe AI config guesses.",
     badgeText: "33 Rules · 30 Cases",
     period: "Jun 2026 – Aug 2026",
     role: "AI Intern — CISCO",
@@ -215,6 +286,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "LLM CLI (--dry-run)",
       "Pure-Python (33 Rules)",
       "Streamlit HITL Audit Log",
+    ],
+    pipelineNodes: [
+      {
+        stage: "Cisco IOS Telemetry",
+        tech: "CLI Parser · 30 Scenarios",
+        detail: "Captures structured device outputs across 8 fault domains including VLAN, DHCP, DNS, ACL, and NAT.",
+        guard: "Read-only diagnostic ingestion cleanly separated from live configuration writes.",
+      },
+      {
+        stage: "LLM CLI (--dry-run)",
+        tech: "OpenAI / Ollama · Structured JSON",
+        detail: "Synthesizes cross-layer fault hypotheses constrained strictly to observed evidence fields.",
+        guard: "--dry-run execution prevents unverified changes from ever reaching devices.",
+      },
+      {
+        stage: "Pure-Python (33 Rules)",
+        tech: "stdlib ipaddress · pytest",
+        detail: "Runs deterministic CIDR, subnet mask, gateway containment, broadcast conflict, and LPM checks.",
+        guard: "33 checker unit tests + 12 pytest checks verify deterministic validation outside prompts.",
+      },
+      {
+        stage: "Streamlit HITL Audit Log",
+        tech: "Streamlit · Audit Trail",
+        detail: "Presents flagged issues with calibrated confidence tiers for human engineer sign-off.",
+        guard: "15-case Accepted / Edited / Rejected engineer audit log enforces human review.",
+      },
     ],
     verifiedMetrics: [
       "30 structured scenarios spanning 8 network fault domains",
@@ -238,6 +335,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2025",
     name: "AttendIQ",
     tagline: "QR, Haversine Geofence & Biometric Attendance System",
+    purpose:
+      "Built for campuses to eliminate proxy attendance—confirms a student is physically inside the classroom using expiring QR codes, 100m GPS checks, and face matching.",
     badgeText: "40 APIs · Socket.IO",
     period: "Jul 2024 – May 2025",
     role: "Backend & Real-Time Architecture",
@@ -251,6 +350,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "Express (40 APIs / 12 Modules)",
       "QR + 100m GPS + Face Guard",
       "SQLite + Socket.IO Live Rooms",
+    ],
+    pipelineNodes: [
+      {
+        stage: "Faculty/Student UI",
+        tech: "JS · Live QR Scanner",
+        detail: "Generates time-bound session QR codes for faculty and captures check-in telemetry for students.",
+        guard: "10-minute rotating QR expiry blocks screenshot reuse across lectures.",
+      },
+      {
+        stage: "Express (40 APIs / 12 Modules)",
+        tech: "Node.js · JWT · bcrypt",
+        detail: "Refactored from a 3,423-line server monolith into 12 clean modular src/ route and service files.",
+        guard: "Role-based JWT guards separate student check-in scopes from faculty admin APIs.",
+      },
+      {
+        stage: "QR + 100m GPS + Face Guard",
+        tech: "Haversine · face-api.js",
+        detail: "Cross-checks token validity, classroom coordinates, and facial embedding distance.",
+        guard: "100m Haversine geofence + 5 req/min rate limit + <=0.45 face threshold.",
+      },
+      {
+        stage: "SQLite + Socket.IO Live Rooms",
+        tech: "SQLite · Socket.IO · node:test",
+        detail: "Stores normalized attendance state in 7 SQLite tables while pushing room-scoped updates.",
+        guard: "5 end-to-end node:test integration tests verify auth and check-in rules in CI.",
+      },
     ],
     verifiedMetrics: [
       "40 Express REST endpoints across 12 modular src/ files",
@@ -274,6 +399,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2026",
     name: "CivicPulse AI",
     tagline: "5-Signal Multilingual Geospatial Grievance Fusion",
+    purpose:
+      "Built for municipal teams buried in duplicate citizen reports—groups English, Hindi, and Hinglish complaints by real neighborhood distance and escalates urgent hazards first.",
     badgeText: "PostGIS · pgvector",
     period: "Sep 2026 – Present",
     role: "Backend & Spatial Intelligence",
@@ -287,6 +414,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "FastAPI + Severity Override",
       "PostGIS + pgvector (384-d)",
       "5-Signal Fusion Scorer",
+    ],
+    pipelineNodes: [
+      {
+        stage: "Next.js 14 + MapLibre GL",
+        tech: "Next.js · MapLibre GL",
+        detail: "Renders interactive spatial grievance clusters, severity overlays, and HITL merge/split controls.",
+        guard: "Verified Next.js production build checks ensure strict type-safe client bundles.",
+      },
+      {
+        stage: "FastAPI + Severity Override",
+        tech: "FastAPI · Deterministic Gate",
+        detail: "Validates incoming English, Hindi, and Hinglish citizen complaints and escalates urgent hazards.",
+        guard: "Deterministic severity=5 override triggers automatically for life-safety reports.",
+      },
+      {
+        stage: "PostGIS + pgvector (384-d)",
+        tech: "PostgreSQL · SRID 4326",
+        detail: "Indexes Geography(POINT, 4326) spatial coordinates alongside 384-dim multilingual embeddings.",
+        guard: "Explicit `is not None` spatial checks prevent 0m co-located points from being skipped.",
+      },
+      {
+        stage: "5-Signal Fusion Scorer",
+        tech: "Semantic + Spatial + Temporal",
+        detail: "Weights Semantic (0.40), Spatial (0.25), Category (0.15), Temporal (0.10), and Entity (0.10).",
+        guard: "Surfaces explicit mismatch warnings and supports 7 pytest regression checks.",
+      },
     ],
     verifiedMetrics: [
       "5 configurable fusion weights (Semantic 0.40, Spatial 0.25, Cat/Temp/Entity)",
@@ -310,6 +463,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2026",
     name: "KisanCare AI",
     tagline: "Crop Disease Vision Ensemble & Mandi Intelligence",
+    purpose:
+      "Built for farmers needing fast, trustworthy crop guidance—detects leaf diseases with visual heatmaps and pairs them with verified ICAR remedies, weather, and Mandi market trends.",
     badgeText: "ConvNeXt + FAISS RAG",
     period: "Jan 2026 – May 2026",
     role: "Full-Stack & ML Engineering",
@@ -323,6 +478,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "Flask API (12 Routes + SQLite)",
       "ConvNeXt + Swin + Grad-CAM",
       "FAISS IndexFlatIP + Mandi Forecasts",
+    ],
+    pipelineNodes: [
+      {
+        stage: "React + Vite Dashboard",
+        tech: "React · Vite",
+        detail: "Lets farmers upload crop leaf photos, inspect Grad-CAM overlays, and view local market forecasts.",
+        guard: "Vite build + API contract checks validated continuously in CI.",
+      },
+      {
+        stage: "Flask API (12 Routes + SQLite)",
+        tech: "Python · Flask · Werkzeug",
+        detail: "Handles 12 REST routes, session authentication, signed tokens, and local persistence.",
+        guard: "Werkzeug password hashing + signed tokens + 5 pytest route/security tests.",
+      },
+      {
+        stage: "ConvNeXt + Swin + Grad-CAM",
+        tech: "PyTorch · Temperature Scaling",
+        detail: "Blends 224x224 ConvNeXt + Swin predictions and renders Grad-CAM spatial attribution maps.",
+        guard: "Strict 0.70 calibrated confidence gate blocks low-certainty disease advice.",
+      },
+      {
+        stage: "FAISS IndexFlatIP + Mandi Forecasts",
+        tech: "FAISS · Open-Meteo · data.gov.in",
+        detail: "Retrieves top_k=5 ICAR pathology records across 8 crops paired with 7-day price trends.",
+        guard: "Grounded retrieval restricts agronomic steps strictly to verified ICAR records.",
+      },
     ],
     verifiedMetrics: [
       "12 Flask REST routes with Werkzeug hashing & signed tokens",
@@ -346,6 +527,8 @@ export const PROJECTS: ProjectCardItem[] = [
     year: "2026",
     name: "UdaanOps",
     tagline: "CRM-Reconciled Marketing Automation & Guardrails",
+    purpose:
+      "Built for ops and finance teams tired of ad-spend spreadsheet mismatches—reconciles campaign data with real CRM revenue automatically while blocking risky budget shifts over 5%.",
     badgeText: "32/32 pytest · <=5% Cap",
     period: "2026",
     role: "Automation & Pipeline Engineering",
@@ -359,6 +542,32 @@ export const PROJECTS: ProjectCardItem[] = [
       "Pandas NAType-Safe Engine",
       "Deterministic <=5% Guardrails",
       "Excel Formulas + HITL Log",
+    ],
+    pipelineNodes: [
+      {
+        stage: "Ad Spend + CRM Exports",
+        tech: "CSV / Excel Ingestion",
+        detail: "Reconciles fragmented campaign ad spend sheets against authoritative CRM revenue records.",
+        guard: "Schema checks reject malformed campaign exports before ratio calculation.",
+      },
+      {
+        stage: "Pandas NAType-Safe Engine",
+        tech: "Python · pandas 3.x",
+        detail: "Computes channel ROAS, attribution ratios, and margin deltas safely across sparse cohorts.",
+        guard: "Null-safe division helpers eliminate pandas 3.x NAType coercion failures.",
+      },
+      {
+        stage: "Deterministic <=5% Guardrails",
+        tech: "Python Rules · pytest",
+        detail: "Flags or caps budget reallocations exceeding permitted agency variance thresholds.",
+        guard: "Hard <=5% variance cap enforced and verified across 32 pytest tests.",
+      },
+      {
+        stage: "Excel Formulas + HITL Log",
+        tech: "OpenPyXL · Audit Diffs",
+        detail: "Outputs formula-preserving Excel workbooks alongside human review sign-off records.",
+        guard: "Immutable diff tracking preserves exact formula auditability for finance review.",
+      },
     ],
     verifiedMetrics: [
       "<=5% deterministic agency budget guardrail enforcement",
@@ -561,10 +770,10 @@ export const EXPERIENCE_TIMELINE: TimelineItem[] = [
     ],
   },
   {
-    id: "apshah",
+    id: "university-of-mumbai",
     period: "Aug 2023 – May 2027",
     role: "B.E. in Computer Engineering",
-    org: "A. P. Shah Institute of Technology",
+    org: "University of Mumbai",
     location: "Mumbai, India",
     accent: "#bfaef5",
     stat: "Top 5 Hackathon · AWS ×2",
@@ -629,60 +838,342 @@ export const FIELD_NOTES: FieldNote[] = [
   },
 ];
 
-export const SKILL_GROUPS: SkillGroup[] = [
-  { id: "all", label: "All Skills", tone: "#14140f", items: [] },
+export const STACK_VAULT: VaultDomain[] = [
   {
-    id: "backend",
-    label: "Languages & Backend",
-    tone: "#8db8ff",
-    items: [
-      { name: "Python", category: "backend", signal: "Async", usedIn: "AgentGraph · NetSage · KisanCare", note: "FastAPI, Flask, asyncio pipelines" },
-      { name: "C++", category: "backend", signal: "O(V+E)", usedIn: "Core DSA & Systems", note: "Graphs, DP, algorithmic problem solving" },
-      { name: "TypeScript & JS", category: "backend", signal: "Strict", usedIn: "AgentGraph · AttendIQ · Portfolio", note: "Node.js, Express, Next.js typed modules" },
-      { name: "FastAPI", category: "backend", signal: "19 APIs", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Async REST APIs, Pydantic validation" },
-      { name: "Node.js & Express", category: "backend", signal: "40 APIs", usedIn: "AttendIQ", note: "Modular routes, JWT RBAC, rate limiters" },
-      { name: "Socket.IO", category: "backend", signal: "Live WS", usedIn: "AttendIQ", note: "Room-scoped attendance streams" },
-      { name: "Next.js & React", category: "backend", signal: "RSC + UI", usedIn: "AgentGraph · CivicPulse · Portfolio", note: "App Router dashboards, MapLibre & interactive states" },
-      { name: "C# & .NET", category: "backend", signal: "OOP", usedIn: "Backend Foundations", note: "Typed application & service structures" },
+    id: "languages",
+    index: "01",
+    title: "Languages & Core CS",
+    summary:
+      "Strongly typed systems languages, graph algorithms, concurrency primitives & OOP foundations.",
+    groups: [
+      {
+        purposeLabel: "Systems & Algorithmic Foundations",
+        items: [
+          {
+            name: "C++",
+            icon: "cpu",
+            purpose: "Graph traversal, dynamic programming & algorithmic problem solving",
+            projects: [{ label: "Core DSA & Problem Solving" }],
+          },
+          {
+            name: "Python",
+            icon: "terminal",
+            purpose: "Async data pipelines, CLI diagnostic engines & ML orchestration",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "NetSage AI", projectId: "netsage" },
+              { label: "KisanCare AI", projectId: "kisancare" },
+              { label: "UdaanOps", projectId: "udaanops" },
+            ],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Application & Typed Modules",
+        items: [
+          {
+            name: "TypeScript & JS",
+            icon: "code",
+            purpose: "Strict end-to-end types, modular Node routes & interactive UI state",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "AttendIQ", projectId: "attendiq" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+            ],
+          },
+          {
+            name: "C# & .NET",
+            icon: "layers",
+            purpose: "Typed object-oriented application architecture & service boundaries",
+            projects: [{ label: "Core Backend Foundations" }],
+          },
+        ],
+      },
     ],
   },
   {
-    id: "data",
-    label: "Databases & Vector",
-    tone: "#cdeb6a",
-    items: [
-      { name: "PostgreSQL", category: "data", signal: "0ms Lock", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Advisory locks, async SQLAlchemy, Alembic" },
-      { name: "PostGIS", category: "data", signal: "SRID 4326", usedIn: "CivicPulse AI", note: "Geography(POINT) & Haversine proximity" },
-      { name: "pgvector", category: "data", signal: "384-d", usedIn: "CivicPulse AI", note: "Multilingual cosine similarity indexing" },
-      { name: "Neo4j", category: "data", signal: "500-Batch", usedIn: "AgentGraph-SE", note: "Batched knowledge graph projections" },
-      { name: "Qdrant", category: "data", signal: "1536-d", usedIn: "AgentGraph-SE", note: "Semantic repository vector search" },
-      { name: "SQLite / MySQL", category: "data", signal: "ACID", usedIn: "AttendIQ · KisanCare AI", note: "Zero-overhead transactional schemas" },
+    id: "backend",
+    index: "02",
+    title: "Backend Engineering",
+    summary:
+      "Modular REST & real-time WebSocket architectures with RBAC, advisory locking & rate limits.",
+    groups: [
+      {
+        purposeLabel: "API Frameworks & Boundaries",
+        items: [
+          {
+            name: "FastAPI",
+            icon: "server",
+            purpose: "19+ async REST endpoints, Pydantic validation & lifespan orchestration",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+            ],
+          },
+          {
+            name: "Node.js & Express",
+            icon: "layers",
+            purpose: "40 modular routes, JWT/bcrypt RBAC & 5 req/min rate limiting",
+            projects: [
+              { label: "AttendIQ", projectId: "attendiq" },
+              { label: "Elevate Labs Intern" },
+            ],
+          },
+          {
+            name: "Flask",
+            icon: "terminal",
+            purpose: "12 REST endpoints with Werkzeug auth & signed session tokens",
+            projects: [{ label: "KisanCare AI", projectId: "kisancare" }],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Real-Time Event Streams",
+        items: [
+          {
+            name: "Socket.IO",
+            icon: "radio",
+            purpose: "Room-scoped bidirectional attendance telemetry & live session updates",
+            projects: [{ label: "AttendIQ", projectId: "attendiq" }],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "frontend",
+    index: "03",
+    title: "Frontend Engineering",
+    summary:
+      "App Router interfaces, geospatial complaint maps, Vite dashboards & engineer audit workbenches.",
+    groups: [
+      {
+        purposeLabel: "Application Frameworks",
+        items: [
+          {
+            name: "Next.js",
+            icon: "globe",
+            purpose: "App Router workflows, metadata generation & static production bundles",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+              { label: "Engineering Portfolio" },
+            ],
+          },
+          {
+            name: "React",
+            icon: "layout",
+            purpose: "Stateful Vite dashboards, accessible dialogs & interactive sandboxes",
+            projects: [
+              { label: "KisanCare AI", projectId: "kisancare" },
+              { label: "Engineering Portfolio" },
+            ],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Spatial & Inspection Surfaces",
+        items: [
+          {
+            name: "MapLibre GL",
+            icon: "map",
+            purpose: "Geospatial civic grievance clustering & neighborhood severity overlays",
+            projects: [{ label: "CivicPulse AI", projectId: "civicpulse" }],
+          },
+          {
+            name: "Streamlit",
+            icon: "table",
+            purpose: "Human-in-the-loop network fault review & audit trail interface",
+            projects: [{ label: "NetSage AI", projectId: "netsage" }],
+          },
+        ],
+      },
     ],
   },
   {
     id: "ai",
-    label: "AI / ML & Guardrails",
-    tone: "#bfaef5",
-    items: [
-      { name: "PyTorch", category: "ai", signal: "0.70 Gate", usedIn: "KisanCare AI", note: "ConvNeXt + Swin calibrated ensembles" },
-      { name: "FAISS RAG", category: "ai", signal: "Top-5", usedIn: "KisanCare AI", note: "IndexFlatIP retrieval + MiniLM embeddings" },
-      { name: "Deterministic Validators", category: "ai", signal: "33 Rules", usedIn: "NetSage AI · UdaanOps", note: "Pure-Python gates, confidence caps & HITL" },
-      { name: "Grad-CAM", category: "ai", signal: "Heatmap", usedIn: "KisanCare AI", note: "Spatial attribution for crop disease models" },
-      { name: "pandas & OpenPyXL", category: "ai", signal: "<=5% Cap", usedIn: "UdaanOps", note: "NAType-safe reconciliation & formula logs" },
+    index: "04",
+    title: "AI / Machine Learning",
+    summary:
+      "Calibrated vision ensembles, vector retrieval & deterministic guardrails outside raw prompts.",
+    groups: [
+      {
+        purposeLabel: "Vision & Grounded Retrieval",
+        items: [
+          {
+            name: "PyTorch",
+            icon: "brain",
+            purpose: "ConvNeXt + Swin 224x224 ensembles with 0.70 temperature-calibrated gate",
+            projects: [{ label: "KisanCare AI", projectId: "kisancare" }],
+          },
+          {
+            name: "FAISS RAG",
+            icon: "search",
+            purpose: "IndexFlatIP top_k=5 retrieval with MiniLM embeddings across 21 ICAR records",
+            projects: [{ label: "KisanCare AI", projectId: "kisancare" }],
+          },
+          {
+            name: "Grad-CAM",
+            icon: "layout",
+            purpose: "Spatial attribution heatmaps explaining leaf disease predictions",
+            projects: [{ label: "KisanCare AI", projectId: "kisancare" }],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Deterministic Guardrails & Synthesis",
+        items: [
+          {
+            name: "Deterministic Validators",
+            icon: "shield",
+            purpose: "33 pure-Python ipaddress checks & <=5% budget variance enforcement",
+            projects: [
+              { label: "NetSage AI", projectId: "netsage" },
+              { label: "UdaanOps", projectId: "udaanops" },
+            ],
+          },
+          {
+            name: "OpenAI & Ollama",
+            icon: "cpu",
+            purpose: "Evidence-constrained JSON fault synthesis with --dry-run safety",
+            projects: [{ label: "NetSage AI", projectId: "netsage" }],
+          },
+          {
+            name: "pandas & OpenPyXL",
+            icon: "table",
+            purpose: "NAType-safe CRM spend reconciliation & formula-preserving Excel logs",
+            projects: [{ label: "UdaanOps", projectId: "udaanops" }],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "databases",
+    index: "05",
+    title: "Databases & Storage",
+    summary:
+      "Polyglot persistence pairing ACID transactions with spatial indexing, graph projections & vectors.",
+    groups: [
+      {
+        purposeLabel: "Transactional & Geospatial",
+        items: [
+          {
+            name: "PostgreSQL",
+            icon: "database",
+            purpose: "pg_advisory_xact_lock sync serialization, async SQLAlchemy & 8 ORM tables",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+            ],
+          },
+          {
+            name: "PostGIS",
+            icon: "map",
+            purpose: "Geography(POINT, 4326) spatial indexing & Haversine proximity scoring",
+            projects: [{ label: "CivicPulse AI", projectId: "civicpulse" }],
+          },
+          {
+            name: "SQLite / MySQL",
+            icon: "table",
+            purpose: "Zero-overhead normalized relational persistence across 7 local tables",
+            projects: [
+              { label: "AttendIQ", projectId: "attendiq" },
+              { label: "KisanCare AI", projectId: "kisancare" },
+            ],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Knowledge Graph & Dense Vectors",
+        items: [
+          {
+            name: "Neo4j",
+            icon: "graph",
+            purpose: "500-record batched idempotent MERGE queries across 6 entity/edge types",
+            projects: [{ label: "AgentGraph-SE", projectId: "agentgraph" }],
+          },
+          {
+            name: "Qdrant",
+            icon: "search",
+            purpose: "1536-dim repository code vector collection for semantic lookup",
+            projects: [{ label: "AgentGraph-SE", projectId: "agentgraph" }],
+          },
+          {
+            name: "pgvector",
+            icon: "layers",
+            purpose: "384-d multilingual semantic similarity indexing inside Postgres",
+            projects: [{ label: "CivicPulse AI", projectId: "civicpulse" }],
+          },
+        ],
+      },
     ],
   },
   {
     id: "infra",
-    label: "Cloud & Testing",
-    tone: "#ffd84d",
-    items: [
-      { name: "AWS Cloud", category: "infra", signal: "2x Cert", usedIn: "Cloud Architecting & Foundations", note: "VPCs, IAM boundaries & scalable workloads" },
-      { name: "Docker Compose", category: "infra", signal: "4-Svc", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Multi-service API, Postgres, Neo4j, Qdrant" },
-      { name: "GitHub Actions CI", category: "infra", signal: "CI Gate", usedIn: "All 6 Flagships", note: "Automated lint, typecheck, build & test runs" },
-      { name: "pytest & node:test", category: "infra", signal: "0-Skip", usedIn: "AgentGraph · AttendIQ · UdaanOps", note: "Unit, security & API integration suites" },
-      { name: "ruff & Alembic", category: "infra", signal: "Strict", usedIn: "AgentGraph-SE · CivicPulse AI", note: "Static linting & reversible DB migrations" },
+    index: "06",
+    title: "Infrastructure & Tools",
+    summary:
+      "Containerized multi-store environments, AWS foundations, automated CI gates & reversible migrations.",
+    groups: [
+      {
+        purposeLabel: "Cloud & Container Orchestration",
+        items: [
+          {
+            name: "AWS Cloud",
+            icon: "cloud",
+            purpose: "AWS Cloud Architecting & Cloud Foundations Certified ('26)",
+            projects: [{ label: "AWS Certified x2 ('26)" }],
+          },
+          {
+            name: "Docker Compose",
+            icon: "box",
+            purpose: "Reproducible local stacks wiring FastAPI, Postgres, Neo4j & Qdrant",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+            ],
+          },
+        ],
+      },
+      {
+        purposeLabel: "Verification, Linting & Migrations",
+        items: [
+          {
+            name: "GitHub Actions CI",
+            icon: "git",
+            purpose: "Automated lint, TypeScript, production build & test gates on every push",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "NetSage AI", projectId: "netsage" },
+              { label: "AttendIQ", projectId: "attendiq" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+              { label: "KisanCare AI", projectId: "kisancare" },
+              { label: "UdaanOps", projectId: "udaanops" },
+            ],
+          },
+          {
+            name: "pytest & node:test",
+            icon: "check",
+            purpose: "Unit, security & API integration suites verified green with zero skips",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "NetSage AI", projectId: "netsage" },
+              { label: "AttendIQ", projectId: "attendiq" },
+              { label: "UdaanOps", projectId: "udaanops" },
+            ],
+          },
+          {
+            name: "ruff & Alembic",
+            icon: "terminal",
+            purpose: "Strict static Python linting & reversible PostgreSQL schema migrations",
+            projects: [
+              { label: "AgentGraph-SE", projectId: "agentgraph" },
+              { label: "CivicPulse AI", projectId: "civicpulse" },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
-
-export const ALL_SKILLS = SKILL_GROUPS.flatMap((g) => g.items);

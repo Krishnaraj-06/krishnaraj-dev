@@ -1,249 +1,152 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
 import {
-  ALL_SKILLS,
-  SKILL_GROUPS,
-  type SkillGroup,
-  type SkillItem,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Box,
+  Brain,
+  CheckCircle2,
+  ChevronDown,
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  GitBranch,
+  Globe,
+  Layers,
+  LayoutGrid,
+  MapPin,
+  Minus,
+  Network,
+  Radio,
+  Search,
+  Server,
+  ShieldCheck,
+  Table2,
+  Terminal,
+} from "lucide-react";
+import {
+  STACK_VAULT,
+  type VaultDomainId,
+  type VaultTechItem,
 } from "@/data/portfolio";
 import { playClickSound } from "@/utils/sound";
 
-const CATEGORY_TONES: Record<SkillItem["category"], string> = {
-  backend: "#8db8ff",
-  data: "#cdeb6a",
-  ai: "#bfaef5",
-  infra: "#ffd84d",
-};
-
-const CATEGORY_LABELS: Record<SkillItem["category"], string> = {
-  backend: "Backend & Runtime",
-  data: "Data & Vector",
-  ai: "AI & Guardrails",
-  infra: "Cloud & CI",
-};
-
-function CategoryGlyph({
-  category,
-  tone,
-}: {
-  category: SkillItem["category"];
-  tone: string;
-}) {
-  if (category === "backend") {
-    return (
-      <svg
-        viewBox="0 0 28 28"
-        className="h-7 w-7 shrink-0"
-        aria-hidden="true"
-      >
-        <rect
-          x="2"
-          y="3"
-          width="24"
-          height="22"
-          rx="6"
-          fill={tone}
-          stroke="#14140f"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M8 11l3 3-3 3"
-          fill="none"
-          stroke="#14140f"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <line
-          x1="14"
-          y1="17"
-          x2="20"
-          y2="17"
-          stroke="#14140f"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          className="stack-glyph-pulse"
-        />
-      </svg>
-    );
+function TechMiniIcon({ icon }: { icon: VaultTechItem["icon"] }) {
+  const cls =
+    "vault-tech-icon h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]";
+  switch (icon) {
+    case "terminal":
+      return <Terminal className={cls} aria-hidden="true" />;
+    case "cpu":
+      return <Cpu className={cls} aria-hidden="true" />;
+    case "code":
+      return <Code2 className={cls} aria-hidden="true" />;
+    case "layers":
+      return <Layers className={cls} aria-hidden="true" />;
+    case "server":
+      return <Server className={cls} aria-hidden="true" />;
+    case "radio":
+      return <Radio className={cls} aria-hidden="true" />;
+    case "globe":
+      return <Globe className={cls} aria-hidden="true" />;
+    case "layout":
+      return <LayoutGrid className={cls} aria-hidden="true" />;
+    case "map":
+      return <MapPin className={cls} aria-hidden="true" />;
+    case "brain":
+      return <Brain className={cls} aria-hidden="true" />;
+    case "search":
+      return <Search className={cls} aria-hidden="true" />;
+    case "shield":
+      return <ShieldCheck className={cls} aria-hidden="true" />;
+    case "table":
+      return <Table2 className={cls} aria-hidden="true" />;
+    case "database":
+      return <Database className={cls} aria-hidden="true" />;
+    case "graph":
+      return <Network className={cls} aria-hidden="true" />;
+    case "cloud":
+      return <Cloud className={cls} aria-hidden="true" />;
+    case "box":
+      return <Box className={cls} aria-hidden="true" />;
+    case "check":
+      return <CheckCircle2 className={cls} aria-hidden="true" />;
+    case "git":
+      return <GitBranch className={cls} aria-hidden="true" />;
   }
-
-  if (category === "data") {
-    return (
-      <svg
-        viewBox="0 0 28 28"
-        className="h-7 w-7 shrink-0"
-        aria-hidden="true"
-      >
-        <circle
-          cx="14"
-          cy="14"
-          r="11"
-          fill={tone}
-          stroke="#14140f"
-          strokeWidth="1.6"
-        />
-        <g className="stack-glyph-orbit">
-          <circle cx="14" cy="7.5" r="2.1" fill="#14140f" />
-          <circle cx="8.5" cy="18" r="2.1" fill="#14140f" />
-          <circle cx="19.5" cy="18" r="2.1" fill="#14140f" />
-          <path
-            d="M14 7.5L8.5 18L19.5 18Z"
-            fill="none"
-            stroke="#14140f"
-            strokeWidth="1.3"
-          />
-        </g>
-      </svg>
-    );
-  }
-
-  if (category === "ai") {
-    return (
-      <svg
-        viewBox="0 0 28 28"
-        className="h-7 w-7 shrink-0"
-        aria-hidden="true"
-      >
-        <rect
-          x="2"
-          y="3"
-          width="24"
-          height="22"
-          rx="7"
-          fill={tone}
-          stroke="#14140f"
-          strokeWidth="1.6"
-        />
-        <rect
-          x="7"
-          y="10"
-          width="3"
-          height="10"
-          rx="1.5"
-          fill="#14140f"
-          className="stack-eq-bar"
-        />
-        <rect
-          x="12.5"
-          y="7"
-          width="3"
-          height="13"
-          rx="1.5"
-          fill="#14140f"
-          className="stack-eq-bar"
-          style={{ animationDelay: "0.22s" }}
-        />
-        <rect
-          x="18"
-          y="11"
-          width="3"
-          height="9"
-          rx="1.5"
-          fill="#14140f"
-          className="stack-eq-bar"
-          style={{ animationDelay: "0.44s" }}
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" aria-hidden="true">
-      <polygon
-        points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5"
-        fill={tone}
-        stroke="#14140f"
-        strokeWidth="1.6"
-      />
-      <circle
-        cx="14"
-        cy="14"
-        r="5.5"
-        fill="none"
-        stroke="#14140f"
-        strokeWidth="1.5"
-        strokeDasharray="4 2.5"
-        className="stack-glyph-orbit"
-      />
-      <circle cx="14" cy="14" r="2" fill="#14140f" />
-    </svg>
-  );
 }
 
 export function StackFilterGrid({
   soundEnabled = false,
+  onInspectProjectId,
 }: {
   soundEnabled?: boolean;
+  onInspectProjectId?: (projectId: string) => void;
 }) {
-  const [activeGroup, setActiveGroup] = useState<SkillGroup["id"]>("all");
-  const [selectedSkill, setSelectedSkill] = useState<SkillItem>(ALL_SKILLS[0]);
-  const [tickerPaused, setTickerPaused] = useState(false);
-  const gridRef = useRef<HTMLDivElement>(null);
+  // Initial state: zero technologies exposed until visitor explores a domain
+  const [expandedId, setExpandedId] = useState<VaultDomainId | null>(null);
+  const [pinnedTech, setPinnedTech] = useState<VaultTechItem | null>(null);
+  const [hoveredTech, setHoveredTech] = useState<VaultTechItem | null>(null);
+  const vaultRef = useRef<HTMLDivElement>(null);
 
-  const visibleSkills =
-    activeGroup === "all"
-      ? ALL_SKILLS
-      : ALL_SKILLS.filter((s) => s.category === activeGroup);
+  const inspectedTech = hoveredTech ?? pinnedTech;
 
-  const rowA = ALL_SKILLS.slice(0, 12);
-  const rowB = ALL_SKILLS.slice(12);
-
+  // Fallback --sibling-index injection only for browsers without CSS sibling-index()
   useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return;
-    if (!CSS.supports("animation-delay: calc(sibling-index() * 0.1s)")) {
-      Array.from(el.children).forEach((child, idx) => {
+    if (!expandedId || !vaultRef.current) return;
+    if (CSS.supports("animation-delay: calc(sibling-index() * 0.1s)")) return;
+    const panel = vaultRef.current.querySelector(
+      `[data-vault-panel="${expandedId}"]`
+    );
+    if (!panel) return;
+    const groups = panel.querySelectorAll("[data-vault-group-list]");
+    groups.forEach((groupEl) => {
+      Array.from(groupEl.children).forEach((child, idx) => {
         (child as HTMLElement).style.setProperty(
           "--sibling-index",
           String(idx + 1)
         );
       });
-    }
-  }, [activeGroup]);
-
-  const handleFilter = (next: SkillGroup["id"]) => {
-    playClickSound(soundEnabled, 540);
-    const nextVisible =
-      next === "all"
-        ? ALL_SKILLS
-        : ALL_SKILLS.filter((s) => s.category === next);
-    if (
-      nextVisible.length > 0 &&
-      !nextVisible.some((s) => s.name === selectedSkill.name)
-    ) {
-      setSelectedSkill(nextVisible[0]);
-    }
-
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!document.startViewTransition || prefersReduced) {
-      setActiveGroup(next);
-      return;
-    }
-
-    const vt = document.startViewTransition(() => {
-      flushSync(() => {
-        setActiveGroup(next);
-      });
     });
-    vt.finished.catch(() => {});
+  }, [expandedId]);
+
+  // Allow Escape key to collapse active module cleanly
+  useEffect(() => {
+    if (!expandedId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setExpandedId(null);
+        setPinnedTech(null);
+        setHoveredTech(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expandedId]);
+
+  const toggleDomain = (domainId: VaultDomainId) => {
+    const next = expandedId === domainId ? null : domainId;
+    playClickSound(soundEnabled, next ? 580 : 440);
+    setExpandedId(next);
+    setPinnedTech(null);
+    setHoveredTech(null);
   };
 
-  const handleSelectSkill = (skill: SkillItem) => {
-    playClickSound(soundEnabled, 620);
-    setSelectedSkill(skill);
-    if (activeGroup !== "all" && activeGroup !== skill.category) {
-      handleFilter(skill.category);
-    }
+  const stepDomain = (delta: -1 | 1) => {
+    const currentIdx = STACK_VAULT.findIndex((d) => d.id === expandedId);
+    if (currentIdx === -1) return;
+    const nextIdx =
+      (currentIdx + delta + STACK_VAULT.length) % STACK_VAULT.length;
+    playClickSound(soundEnabled, delta > 0 ? 600 : 520);
+    setExpandedId(STACK_VAULT[nextIdx].id);
+    setPinnedTech(null);
+    setHoveredTech(null);
   };
 
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+  const handleRowPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty(
       "--mx",
@@ -255,250 +158,243 @@ export function StackFilterGrid({
     );
   };
 
-  const activeTone = CATEGORY_TONES[selectedSkill.category];
-
   return (
-    <div className="space-y-6">
-      {/* Live Kinetic Stack Marquee Ribbon */}
-      <div
-        data-paused={tickerPaused}
-        className="stack-marquee-wrap overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-3.5 shadow-xs"
-      >
-        <div className="mb-2.5 flex items-center justify-between px-4">
-          <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[#10b981] stack-glyph-pulse"
-            />
-            LIVE RUNTIME STREAM · CLICK ANY CHIP TO INSPECT
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              playClickSound(soundEnabled, tickerPaused ? 600 : 420);
-              setTickerPaused((p) => !p);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--ink)]"
+    <div
+      ref={vaultRef}
+      className="overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] divide-y divide-[var(--border-subtle)] shadow-[0_6px_24px_rgba(20,20,15,0.04)]"
+    >
+      {STACK_VAULT.map((domain) => {
+        const isOpen = expandedId === domain.id;
+        const panelId = `vault-panel-${domain.id}`;
+
+        return (
+          <div
+            key={domain.id}
+            data-open={isOpen}
+            onPointerMove={handleRowPointerMove}
+            className="vault-domain-row"
           >
-            {tickerPaused ? (
-              <>
-                <Play className="h-3 w-3" aria-hidden="true" />
-                Play ticker
-              </>
-            ) : (
-              <>
-                <Pause className="h-3 w-3" aria-hidden="true" />
-                Pause ticker
-              </>
-            )}
-          </button>
-        </div>
-
-        <div className="stack-marquee-mask space-y-2.5 overflow-hidden">
-          {[
-            { items: rowA, dir: "left" as const },
-            { items: rowB, dir: "right" as const },
-          ].map((track) => (
-            <div
-              key={track.dir}
-              data-dir={track.dir}
-              className="stack-marquee-track"
-            >
-              {[0, 1].map((dup) => (
-                <div
-                  key={dup}
-                  aria-hidden={dup === 1 || undefined}
-                  className="flex shrink-0 items-center gap-2.5"
-                >
-                  {track.items.map((skill) => {
-                    const tone = CATEGORY_TONES[skill.category];
-                    const isPicked = selectedSkill.name === skill.name;
-                    return (
-                      <button
-                        key={`${dup}-${skill.name}`}
-                        type="button"
-                        tabIndex={dup === 1 ? -1 : 0}
-                        onClick={() => handleSelectSkill(skill)}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
-                          isPicked
-                            ? "border-[var(--ink)] bg-[var(--text-primary)] text-[var(--bg-canvas)] shadow-[2px_3px_0_var(--ink)]"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:-translate-y-0.5 hover:border-[var(--ink)]"
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 rounded-full border border-[#14140f]/40"
-                          style={{ backgroundColor: tone }}
-                        />
-                        <span>{skill.name}</span>
-                        <span className="font-[family-name:var(--font-mono)] text-[10px] opacity-65">
-                          {skill.signal}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Category Filter Bar + Live Spotlight Console */}
-      <div className="grid items-center gap-4 lg:grid-cols-12">
-        <div className="flex flex-wrap items-center gap-2 lg:col-span-5">
-          {SKILL_GROUPS.map((group) => {
-            const isSelected = group.id === activeGroup;
-            const count =
-              group.id === "all" ? ALL_SKILLS.length : group.items.length;
-            return (
+            <h3>
               <button
-                key={group.id}
                 type="button"
-                aria-pressed={isSelected}
-                onClick={() => handleFilter(group.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
-                  isSelected
-                    ? "border-2 border-[var(--ink)] bg-[var(--text-primary)] text-[var(--bg-canvas)] shadow-[2px_3px_0_var(--ink)]"
-                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:-translate-y-0.5 hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
-                }`}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => toggleDomain(domain.id)}
+                className="vault-domain-trigger flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-7 sm:py-6"
               >
-                {group.id !== "all" ? (
+                <div className="flex min-w-0 items-start gap-4 sm:items-center sm:gap-5">
+                  {/* Interactive octagonal/circular architectural dial */}
                   <span
                     aria-hidden="true"
-                    className="h-2.5 w-2.5 rounded-full border border-[#14140f]/35"
-                    style={{ backgroundColor: group.tone }}
-                  />
-                ) : null}
-                <span>{group.label}</span>
-                <span className="font-[family-name:var(--font-mono)] text-[10px] opacity-70">
-                  {String(count).padStart(2, "0")}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Live Selected Tool Proof Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[var(--ink)] bg-[var(--bg-surface)] px-4 py-3 shadow-[3px_4px_0_var(--ink)] sm:flex-nowrap lg:col-span-7">
-          <div className="flex min-w-0 items-center gap-3">
-            <CategoryGlyph
-              category={selectedSkill.category}
-              tone={activeTone}
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-[family-name:var(--font-display)] text-sm font-bold text-[var(--text-primary)]">
-                  {selectedSkill.name}
-                </span>
-                <span
-                  className="rounded-full border border-[#14140f]/20 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold text-[#14140f]"
-                  style={{ backgroundColor: activeTone }}
-                >
-                  {selectedSkill.signal}
-                </span>
-                <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase text-[var(--text-muted)]">
-                  {CATEGORY_LABELS[selectedSkill.category]}
-                </span>
-              </div>
-              <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                {selectedSkill.note} ·{" "}
-                <span className="font-semibold text-[var(--text-primary)]">
-                  {selectedSkill.usedIn}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          <a
-            href="#work"
-            onClick={() => playClickSound(soundEnabled, 520)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-primary)] transition-colors hover:border-[var(--ink)]"
-          >
-            See in work
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-
-      {/* Balanced Interactive Pointer-Spotlight Bento Grid (Zero Orphans) */}
-      <div
-        key={activeGroup}
-        ref={gridRef}
-        className={`grid gap-3.5 sm:grid-cols-2 ${
-          visibleSkills.length === 8
-            ? "lg:grid-cols-4"
-            : visibleSkills.length <= 6
-              ? "lg:grid-cols-3"
-              : "lg:grid-cols-3 xl:grid-cols-4"
-        }`}
-      >
-        {visibleSkills.map((skill, idx) => {
-          const vtName = `skill-${skill.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-          const tone = CATEGORY_TONES[skill.category];
-          const isSelected = selectedSkill.name === skill.name;
-          const spanLead = visibleSkills.length === 5 && idx === 0;
-
-          return (
-            <button
-              key={skill.name}
-              type="button"
-              data-selected={isSelected}
-              onPointerMove={handleCardPointerMove}
-              onMouseEnter={() => setSelectedSkill(skill)}
-              onFocus={() => setSelectedSkill(skill)}
-              onClick={() => handleSelectSkill(skill)}
-              style={
-                {
-                  viewTransitionName: vtName,
-                  "--skill-tone": tone,
-                } as React.CSSProperties
-              }
-              className={`skill-card-interactive skill-card-vt group flex flex-col justify-between rounded-[20px] border border-[var(--border-subtle)] p-4 text-left ${
-                spanLead ? "lg:col-span-2" : ""
-              }`}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <CategoryGlyph category={skill.category} tone={tone} />
-                    <div>
-                      <h3 className="font-[family-name:var(--font-display)] text-sm font-bold leading-tight text-[var(--text-primary)]">
-                        {skill.name}
-                      </h3>
-                      <div className="mt-0.5 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                        {skill.category}
-                      </div>
-                    </div>
-                  </div>
-
-                  <span
-                    className="shrink-0 rounded-full border border-[#14140f]/20 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold text-[#14140f]"
-                    style={{ backgroundColor: tone }}
+                    className="vault-index-ring mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] sm:mt-0"
                   >
-                    {skill.signal}
+                    {domain.index}
                   </span>
+
+                  <div className="vault-domain-title-wrap min-w-0">
+                    <div className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                      {domain.title}
+                    </div>
+                    <p className="mt-0.5 text-sm leading-snug text-[var(--text-secondary)]">
+                      {domain.summary}
+                    </p>
+                  </div>
                 </div>
 
-                <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {skill.note}
-                </p>
-              </div>
-
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2.5 font-[family-name:var(--font-mono)] text-[10px]">
-                <span className="truncate font-semibold text-[var(--text-primary)]">
-                  {skill.usedIn}
-                </span>
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 shrink-0 rounded-full transition-transform duration-200 group-hover:scale-125"
-                  style={{ backgroundColor: tone }}
-                />
+                  className={`vault-trigger-pill inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold tracking-wide ${
+                    isOpen
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper-contrast)] shadow-[2px_3px_0_var(--border-strong)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  <span className="hidden sm:inline">
+                    {isOpen ? "Collapse" : "Explore"}
+                  </span>
+                  {isOpen ? (
+                    <Minus className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="vault-chevron h-3.5 w-3.5" />
+                  )}
+                </span>
+              </button>
+            </h3>
+
+            <div
+              id={panelId}
+              data-vault-panel={domain.id}
+              data-open={isOpen}
+              aria-hidden={!isOpen}
+              {...(!isOpen ? { inert: true } : {})}
+              className="vault-accordion-panel"
+            >
+              <div className="vault-accordion-inner">
+                <div className="vault-chamber-surface relative border-t border-[var(--border-subtle)] px-5 pt-5 pb-6 sm:pl-[5.25rem] sm:pr-7">
+                  {/* Hairline architectural scan beam sweeping across on unlock */}
+                  {isOpen ? (
+                    <div
+                      key={`beam-${domain.id}`}
+                      aria-hidden="true"
+                      className="vault-scan-beam pointer-events-none absolute top-0 right-0 left-0 h-[2px] bg-[var(--ink)]"
+                    />
+                  ) : null}
+
+                  {/* Structured purpose groups (technologies cascade in cleanly) */}
+                  <div className="grid gap-6 md:grid-cols-2">
+                    {domain.groups.map((group, gIdx) => (
+                      <div
+                        key={group.purposeLabel}
+                        className="vault-group-block"
+                        style={{ animationDelay: `${gIdx * 55}ms` }}
+                      >
+                        <div className="flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--ink)] opacity-45"
+                          />
+                          <span>{group.purposeLabel}</span>
+                        </div>
+
+                        <div
+                          data-vault-group-list
+                          className="mt-2.5 flex flex-wrap gap-2"
+                        >
+                          {group.items.map((tech) => {
+                            const isActive =
+                              inspectedTech?.name === tech.name;
+                            return (
+                              <button
+                                key={tech.name}
+                                type="button"
+                                data-active={isActive}
+                                aria-pressed={pinnedTech?.name === tech.name}
+                                onMouseEnter={() => setHoveredTech(tech)}
+                                onMouseLeave={() => setHoveredTech(null)}
+                                onFocus={() => setHoveredTech(tech)}
+                                onBlur={() => setHoveredTech(null)}
+                                onClick={() => {
+                                  playClickSound(soundEnabled, 600);
+                                  setPinnedTech((prev) =>
+                                    prev?.name === tech.name ? null : tech
+                                  );
+                                }}
+                                className="vault-tech-token inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
+                              >
+                                <TechMiniIcon icon={tech.icon} />
+                                <span>{tech.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Animated Signal Bridge revealing project links strictly on hover / select */}
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--border-subtle)] pt-3.5">
+                    {inspectedTech ? (
+                      <div
+                        key={inspectedTech.name}
+                        className="vault-signal-enter flex flex-1 flex-wrap items-center justify-between gap-3"
+                      >
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-md border border-[var(--ink)] bg-[var(--ink)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--paper-contrast)]">
+                            {inspectedTech.name}
+                          </span>
+                          <span className="text-xs text-[var(--text-secondary)]">
+                            {inspectedTech.purpose}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {/* Minimal animated SVG signal trace */}
+                          <svg
+                            viewBox="0 0 48 12"
+                            className="hidden h-3 w-11 shrink-0 text-[var(--text-muted)] sm:block"
+                            aria-hidden="true"
+                          >
+                            <line
+                              x1="2"
+                              y1="6"
+                              x2="44"
+                              y2="6"
+                              stroke="currentColor"
+                              strokeWidth="1.25"
+                              strokeDasharray="3 3"
+                              className="vault-wire-dash"
+                            />
+                            <circle
+                              cx="2"
+                              cy="6"
+                              r="2.4"
+                              fill="var(--ink)"
+                              className="vault-wire-dot"
+                            />
+                          </svg>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {inspectedTech.projects.map((proj) =>
+                              proj.projectId && onInspectProjectId ? (
+                                <button
+                                  key={proj.label}
+                                  type="button"
+                                  onClick={() => {
+                                    playClickSound(soundEnabled, 560);
+                                    onInspectProjectId(proj.projectId!);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)] transition-all hover:-translate-y-0.5 hover:border-[var(--ink)] hover:shadow-[2px_2px_0_var(--ink)]"
+                                >
+                                  <span>{proj.label}</span>
+                                  <ArrowUpRight
+                                    className="h-2.5 w-2.5"
+                                    aria-hidden="true"
+                                  />
+                                </button>
+                              ) : (
+                                <span
+                                  key={proj.label}
+                                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-medium text-[var(--text-secondary)]"
+                                >
+                                  {proj.label}
+                                </span>
+                              )
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
+                        Hover or select a technology to trace its production role and projects.
+                      </p>
+                    )}
+
+                    {/* Clean Prev / Next Domain Stepper + Collapse control */}
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-label="Previous technical domain"
+                        onClick={() => stepDomain(-1)}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
+                      >
+                        <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next technical domain"
+                        onClick={() => stepDomain(1)}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--ink)] hover:text-[var(--text-primary)]"
+                      >
+                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </button>
-          );
-        })}
-      </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -45,6 +45,39 @@ import {
 
 const GREETINGS = ["Namaste", "Hello", "Hola", "Bonjour", "Ni hao"];
 
+const CRAFT_PREVIEWS: Record<
+  string,
+  { badge: string; tone: string; summary: string; ctaLabel: string; ctaHref: string }
+> = {
+  backends: {
+    badge: "FASTAPI · EXPRESS",
+    tone: "#8db8ff",
+    summary: "19 FastAPI + 40 Express endpoints with JWT RBAC & advisory locks",
+    ctaLabel: "Inspect AgentGraph-SE",
+    ctaHref: "#work",
+  },
+  pipelines: {
+    badge: "PGSQL · NEO4J · QDRANT",
+    tone: "#cdeb6a",
+    summary: "500-record graph batches, 1536-d Qdrant vectors & PostGIS fusion",
+    ctaLabel: "Test Lock Sandbox",
+    ctaHref: "#craft",
+  },
+  motion: {
+    badge: "60FPS UI · VIEW TRANSITIONS",
+    tone: "#ffd84d",
+    summary: "Compositor animations, Web Audio tactile synth & interactive 3D desk",
+    ctaLabel: "Explore Stack Ticker",
+    ctaHref: "#craft",
+  },
+};
+
+function updateCardSpotlight(e: React.PointerEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${Math.round(e.clientX - rect.left)}px`);
+  e.currentTarget.style.setProperty("--my", `${Math.round(e.clientY - rect.top)}px`);
+}
+
 export default function HomePage() {
   const [inspectedProject, setInspectedProject] =
     useState<ProjectCardItem | null>(null);
@@ -97,6 +130,51 @@ export default function HomePage() {
     return () => window.clearInterval(id);
   }, []);
 
+  // Scrollspy active section tracking & scroll-progress fallback
+  useEffect(() => {
+    const navLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Primary"] a')
+    );
+    const sectionEls = navLinks
+      .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href") ?? ""))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute("id");
+          navLinks.forEach((link) => {
+            const active = link.getAttribute("href") === `#${id}`;
+            link.setAttribute("aria-current", active ? "true" : "false");
+          });
+        });
+      },
+      { rootMargin: "-42% 0px -48% 0px", threshold: 0 }
+    );
+    sectionEls.forEach((el) => io.observe(el));
+
+    const progressEl = document.getElementById("scroll-progress");
+    const onScrollProgress = () => {
+      if (!progressEl) return;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressEl.style.transform = `scaleX(${pct})`;
+    };
+    const needsProgressJs = !CSS.supports("animation-timeline", "scroll()");
+    if (needsProgressJs) {
+      onScrollProgress();
+      window.addEventListener("scroll", onScrollProgress, { passive: true });
+    }
+
+    return () => {
+      io.disconnect();
+      if (needsProgressJs) {
+        window.removeEventListener("scroll", onScrollProgress);
+      }
+    };
+  }, []);
+
   const handleCopyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
@@ -117,6 +195,8 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div id="scroll-progress" aria-hidden="true" className="scroll-progress-hairline" />
+
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -137,7 +217,7 @@ export default function HomePage() {
             <span className="hidden sm:inline">{PROFILE.firstName}</span>
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="Primary" className="primary-scrollspy hidden items-center gap-0.5 lg:flex">
             {[
               { label: "Work", href: "#work" },
               { label: "Sandboxes", href: "#craft" },
@@ -272,7 +352,32 @@ export default function HomePage() {
                   <span>.</span>
                 </div>
 
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
+                {/* Live Craft Telemetry synced to selectedCraft */}
+                {CRAFT_PREVIEWS[selectedCraft] ? (
+                  <div className="mt-4 flex max-w-xl flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-xs">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className="shrink-0 rounded-full border border-[#14140f]/25 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-bold text-[#14140f]"
+                        style={{ backgroundColor: CRAFT_PREVIEWS[selectedCraft].tone }}
+                      >
+                        {CRAFT_PREVIEWS[selectedCraft].badge}
+                      </span>
+                      <span className="truncate text-xs text-[var(--text-secondary)]">
+                        {CRAFT_PREVIEWS[selectedCraft].summary}
+                      </span>
+                    </div>
+                    <a
+                      href={CRAFT_PREVIEWS[selectedCraft].ctaHref}
+                      onClick={() => playClickSound(soundEnabled, 560)}
+                      className="inline-flex shrink-0 items-center gap-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[var(--accent)] hover:underline"
+                    >
+                      {CRAFT_PREVIEWS[selectedCraft].ctaLabel}
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                ) : null}
+
+                <p className="mt-4 max-w-lg text-base leading-relaxed text-[var(--text-secondary)]">
                   Former AI Intern at{" "}
                   <strong className="text-[var(--text-primary)]">Cisco</strong> · B.E.
                   Computer Engineering (&rsquo;27).
@@ -357,7 +462,8 @@ export default function HomePage() {
         {/* SELECTED WORK GRID ("THINGS I BUILT RECENTLY") */}
         <section
           id="work"
-          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-16 outline-none sm:px-8 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -393,7 +499,8 @@ export default function HomePage() {
         {/* INTERACTIVE ENGINEERING SANDBOXES ("I CAN HELP YOU BUILD") */}
         <section
           id="craft"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-16 outline-none sm:px-8 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -421,7 +528,8 @@ export default function HomePage() {
         {/* HOW I WORK + LIVE TIMEZONES */}
         <section
           id="process"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-16 outline-none sm:px-8 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
@@ -432,72 +540,82 @@ export default function HomePage() {
             </h2>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {WORKFLOW_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs"
-                >
-                  <div>
-                    <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      <span>{item.step}</span>
-                      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[var(--text-primary)]">
-                        {item.tag}
-                      </span>
-                    </div>
+              {WORKFLOW_STEPS.map((item, sIdx) => {
+                const stepTones = ["#ff7a45", "#8db8ff", "#ffd84d", "#cdeb6a"];
+                const tone = stepTones[sIdx % stepTones.length];
+                return (
+                  <div
+                    key={item.step}
+                    onPointerMove={updateCardSpotlight}
+                    style={{ "--card-tone": tone } as React.CSSProperties}
+                    className="tactile-spotlight-card group flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] p-5 shadow-xs"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                        <span>{item.step}</span>
+                        <span
+                          className="rounded-full border border-[#14140f]/20 px-2.5 py-0.5 font-bold text-[#14140f]"
+                          style={{ backgroundColor: tone }}
+                        >
+                          {item.tag}
+                        </span>
+                      </div>
 
-                    {/* Visual Workflow Micro-Diagram */}
-                    <div className="mt-4 flex h-16 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3">
-                      {item.visualType === "race" ? (
-                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
-                          <circle cx="24" cy="20" r="10" fill="#ff7a45" stroke="#14140f" strokeWidth="1.8" />
-                          <path d="M36 20H72" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" />
-                          <rect x="74" y="9" width="38" height="22" rx="6" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
-                          <text x="93" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">LOCK</text>
-                          <path d="M114 20H142" stroke="currentColor" strokeWidth="1.8" />
-                          <circle cx="154" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.8" />
-                        </svg>
-                      ) : item.visualType === "polyglot" ? (
-                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
-                          <rect x="8" y="9" width="48" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="32" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PGSQL</text>
-                          <rect x="66" y="9" width="48" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="90" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Neo4j</text>
-                          <rect x="124" y="9" width="48" height="22" rx="6" fill="#f5a9cb" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="148" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Qdrant</text>
-                        </svg>
-                      ) : item.visualType === "guard" ? (
-                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
-                          <rect x="10" y="9" width="46" height="22" rx="6" fill="#e9e7df" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="33" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">JSON</text>
-                          <path d="M58 20H78" stroke="currentColor" strokeWidth="1.8" />
-                          <polygon points="94,7 110,14 106,31 94,35 82,31 78,14" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
-                          <path d="M110 20H130" stroke="currentColor" strokeWidth="1.8" />
-                          <rect x="132" y="9" width="38" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="151" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PASS</text>
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
-                          <circle cx="28" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="28" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
-                          <path d="M40 20H66" stroke="currentColor" strokeWidth="1.8" />
-                          <circle cx="78" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="78" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
-                          <path d="M90 20H116" stroke="currentColor" strokeWidth="1.8" />
-                          <rect x="118" y="9" width="52" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" />
-                          <text x="144" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">DEPLOY</text>
-                        </svg>
-                      )}
-                    </div>
+                      {/* Animated Visual Workflow Micro-Diagram */}
+                      <div className="mt-4 flex h-16 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3">
+                        {item.visualType === "race" ? (
+                          <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                            <circle cx="24" cy="20" r="10" fill="#ff7a45" stroke="#14140f" strokeWidth="1.8" className="work-pulse-node" />
+                            <path d="M36 20H72" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <rect x="74" y="9" width="38" height="22" rx="6" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" />
+                            <text x="93" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">LOCK</text>
+                            <path d="M114 20H142" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <circle cx="154" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.8" />
+                          </svg>
+                        ) : item.visualType === "polyglot" ? (
+                          <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                            <path d="M40 20H140" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 2" className="process-flow-dash" />
+                            <rect x="8" y="9" width="48" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="32" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PGSQL</text>
+                            <rect x="66" y="9" width="48" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" className="work-pulse-node" />
+                            <text x="90" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Neo4j</text>
+                            <rect x="124" y="9" width="48" height="22" rx="6" fill="#f5a9cb" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="148" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">Qdrant</text>
+                          </svg>
+                        ) : item.visualType === "guard" ? (
+                          <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                            <rect x="10" y="9" width="46" height="22" rx="6" fill="#e9e7df" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="33" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">JSON</text>
+                            <path d="M58 20H78" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <polygon points="94,7 110,14 106,31 94,35 82,31 78,14" fill="#ffd84d" stroke="#14140f" strokeWidth="1.8" className="work-pulse-node" />
+                            <path d="M110 20H130" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <rect x="132" y="9" width="38" height="22" rx="6" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="151" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">PASS</text>
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 180 40" className="h-9 w-full" aria-hidden="true">
+                            <circle cx="28" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="28" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
+                            <path d="M40 20H66" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <circle cx="78" cy="20" r="10" fill="#cdeb6a" stroke="#14140f" strokeWidth="1.6" />
+                            <text x="78" y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#14140f">✓</text>
+                            <path d="M90 20H116" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" className="process-flow-dash" />
+                            <rect x="118" y="9" width="52" height="22" rx="6" fill="#8db8ff" stroke="#14140f" strokeWidth="1.6" className="work-pulse-node" />
+                            <text x="144" y="23" textAnchor="middle" fontSize="8" fontWeight="700" fill="#14140f">DEPLOY</text>
+                          </svg>
+                        )}
+                      </div>
 
-                    <h3 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-snug text-[var(--text-secondary)]">
-                      {item.detail}
-                    </p>
+                      <h3 className="mt-4 text-lg font-bold text-[var(--text-primary)]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 text-sm leading-snug text-[var(--text-secondary)]">
+                        {item.detail}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-6">
@@ -509,7 +627,8 @@ export default function HomePage() {
         {/* EXPERIENCE & EDUCATION */}
         <section
           id="experience"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-16 outline-none sm:px-8 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
@@ -519,18 +638,24 @@ export default function HomePage() {
               Where I&rsquo;ve worked
             </h2>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2">
+            <div className="mt-8 grid gap-5 md:grid-cols-2">
               {EXPERIENCE_TIMELINE.map((item) => (
                 <article
                   key={item.id}
-                  className="flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs sm:p-7"
+                  onPointerMove={updateCardSpotlight}
+                  style={{ "--card-tone": item.accent } as React.CSSProperties}
+                  className="tactile-spotlight-card group flex flex-col justify-between rounded-[26px] border border-[var(--border-subtle)] p-6 shadow-xs sm:p-7"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
-                        className="rounded-full border border-[#14140f]/20 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#14140f]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#14140f]/20 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#14140f]"
                         style={{ backgroundColor: item.accent }}
                       >
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-[#14140f] stack-glyph-pulse"
+                        />
                         {item.period}
                       </span>
                       <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)]">
@@ -543,16 +668,16 @@ export default function HomePage() {
                     </h3>
 
                     {/* Visual Flow Strip */}
-                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+                    <div className="mt-3.5 flex flex-wrap items-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 transition-colors group-hover:border-[var(--ink)]/30">
                       {item.pipeline.map((node, idx) => (
                         <div key={node} className="inline-flex items-center gap-1.5">
-                          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)]">
+                          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[var(--text-primary)] transition-transform duration-200 group-hover:-translate-y-0.5">
                             {node}
                           </span>
                           {idx < item.pipeline.length - 1 && (
                             <span
                               aria-hidden="true"
-                              className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--text-muted)]"
+                              className="font-[family-name:var(--font-mono)] text-[10px] font-bold text-[var(--accent)]"
                             >
                               &rarr;
                             </span>
@@ -589,7 +714,7 @@ export default function HomePage() {
         </section>
 
         {/* DRAGGABLE PROOF STACK ("drag me <->") */}
-        <section className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24">
+        <section className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-16 sm:px-8 sm:py-20">
           <div className="mx-auto max-w-6xl">
             <ProofDeck />
           </div>
@@ -598,7 +723,8 @@ export default function HomePage() {
         {/* FIELD NOTES SLIDER ("THINGS I'M FIGURING OUT") */}
         <section
           id="notes"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 py-16 outline-none sm:px-8 sm:py-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-10">
@@ -614,26 +740,45 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* FILTERABLE STACK */}
-        <section className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-20 sm:px-8 sm:py-24">
+        {/* INTERACTIVE STACK VAULT */}
+        <section
+          aria-labelledby="stack-vault-heading"
+          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 py-16 sm:px-8 sm:py-20"
+        >
           <div className="mx-auto max-w-6xl">
-            <div className="mb-8">
-              <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
-                TECHNICAL STACK
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="font-[family-name:var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+                  ENGINEERING STACK
+                </div>
+                <h2
+                  id="stack-vault-heading"
+                  className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl"
+                >
+                  Interactive Stack Vault
+                </h2>
               </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
-                Tools I ship with
-              </h2>
+              <p className="max-w-sm text-sm text-[var(--text-secondary)]">
+                Select a domain to explore the underlying tools. Hover or select any
+                technology to trace its shipped project context.
+              </p>
             </div>
 
-            <StackFilterGrid soundEnabled={soundEnabled} />
+            <StackFilterGrid
+              soundEnabled={soundEnabled}
+              onInspectProjectId={(projectId) => {
+                const match = PROJECTS.find((p) => p.id === projectId);
+                if (match) openProjectWithDeepLink(match);
+              }}
+            />
           </div>
         </section>
 
         {/* EDITORIAL CONTACT ("GOT AN ENGINEERING TEAM?" + GREETING CYCLER) */}
         <section
           id="contact"
-          className="scroll-reveal border-t border-[var(--border-subtle)] px-5 pt-20 pb-14 sm:px-8 sm:pt-28"
+          tabIndex={-1}
+          className="scroll-reveal scroll-mt-20 border-t border-[var(--border-subtle)] px-5 pt-16 pb-14 outline-none sm:px-8 sm:pt-20"
         >
           <div className="mx-auto max-w-6xl">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-sm shadow-xs">
